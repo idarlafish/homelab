@@ -67,7 +67,7 @@ spec:
                 - {name: shared, mountPath: /shared}
             # Skip the push when the registry already has this build.
             - name: images
-              image: quay.io/skopeo/stable@sha256:064d2cefb512c97d5a22979599ca05b7198fd6176494a634e1f31bd6b5fbd77a
+              image: quay.io/skopeo/stable@sha256:c1a3090a906c76e4e5b3401765a30b1e10a0c7785a14464c539a8b887b7d5936
               command: [bash, -c]
               args:
                 - |
@@ -98,7 +98,7 @@ spec:
                 - {name: depot, mountPath: /depot}
                 - {name: shared, mountPath: /shared}
             - name: render
-              image: python:3.13-slim
+              image: python:3.15-slim
               command: [sh, -c]
               args: ["pip install --quiet --no-cache-dir pyyaml==6.0.2 && python3 /scripts/reconcile.py"]
               envFrom:
@@ -115,7 +115,7 @@ spec:
           containers:
             # Depot CRDs + operator certs, then the world only if render saw a change.
             - name: apply
-              image: alpine/kubectl:1.33.4
+              image: alpine/kubectl:1.38.0
               command: [sh, -c]
               args:
                 - |
