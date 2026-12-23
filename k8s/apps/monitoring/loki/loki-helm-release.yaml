@@ -79,9 +79,6 @@ spec:
         limits:
           memory: 512Mi
 
-    minio:
-      enabled: false
-
     read:
       replicas: 0
     write:
