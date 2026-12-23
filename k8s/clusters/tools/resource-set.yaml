@@ -14,10 +14,6 @@ spec:
       path: ./k8s/apps/booklore
       wait: true
       dependsOn: []
-    - name: paperless
-      path: ./k8s/apps/paperless
-      wait: true
-      dependsOn: []
     - name: monitoring-stack
       path: ./k8s/apps/monitoring/stack
       wait: true
@@ -116,7 +112,6 @@ spec:
             HOSTNAME_BOOKLORE: booklore.la.fish
             HOSTNAME_GRAFANA: grafana.la.fish
             HOSTNAME_PROMETHEUS: prometheus.la.fish
-            HOSTNAME_PAPERLESS: paperless.la.fish
             HOSTNAME_VAULT: vault.la.fish
           substituteFrom:
             - kind: ConfigMap

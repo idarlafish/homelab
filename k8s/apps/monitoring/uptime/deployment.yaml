@@ -18,7 +18,7 @@ spec:
       labels:
         app: gatus
       annotations:
-        checksum/config: 5e809f18862dd49e52a276f55176f248b2345857310a7c910328928dc38633e3
+        checksum/config: 919bb879e024e88f777ade9648832057aabb3a790da8fb00e5ca08442516128b
     spec:
       securityContext:
         fsGroup: 65532

@@ -26,7 +26,6 @@ module "cluster" {
     { hostname = "booklore-staging.${local.cloudflare_zone_name}", service = "http://booklore.booklore.svc.cluster.local:6060" },
     { hostname = "grafana-staging.${local.cloudflare_zone_name}", service = "http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local:80" },
     { hostname = "prometheus-staging.${local.cloudflare_zone_name}", service = "http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090" },
-    { hostname = "paperless-staging.${local.cloudflare_zone_name}", service = "http://paperless.paperless.svc.cluster.local:8000" },
     { hostname = "status-staging.${local.cloudflare_zone_name}", service = "http://gatus.monitoring.svc.cluster.local:8080" },
     { hostname = "files-staging.${local.cloudflare_zone_name}", service = "http://filebrowser.files.svc.cluster.local:80" },
   ]

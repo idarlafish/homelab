@@ -32,7 +32,6 @@ flowchart TD
         CFD[cloudflared]
         CFD --> PID[pocket-id<br/>OIDC SSO]
         CFD --> BL[booklore + MariaDB]
-        CFD --> PL[paperless-ngx + Postgres]
         CFD --> VW[vaultwarden]
         CFD -->|"/admin"| O2V[oauth2-proxy] --> VW
         CFD --> FB[filebrowser]
@@ -87,7 +86,6 @@ flowchart TD
 |---|---|---|
 | **pocket-id** | passkey OIDC SSO; auth provider for every other app | ![](https://status.la.fish/api/v1/endpoints/homelab_pocket-id/uptimes/7d/badge.svg) |
 | **booklore** + MariaDB | e-book manager | ![](https://status.la.fish/api/v1/endpoints/homelab_booklore/uptimes/7d/badge.svg) |
-| **paperless-ngx** + Postgres | document archive | ![](https://status.la.fish/api/v1/endpoints/homelab_paperless/uptimes/7d/badge.svg) |
 | **vaultwarden** | password manager; SSO via Pocket ID; `/admin` gated by oauth2-proxy | ![](https://status.la.fish/api/v1/endpoints/homelab_vault/uptimes/7d/badge.svg) |
 | **grafana** | dashboards (kube-prometheus-stack) | ![](https://status.la.fish/api/v1/endpoints/homelab_grafana/uptimes/7d/badge.svg) |
 | **prometheus** | metrics; fronted by oauth2-proxy | ![](https://status.la.fish/api/v1/endpoints/homelab_prometheus/uptimes/7d/badge.svg) |
