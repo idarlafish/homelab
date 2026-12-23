@@ -40,6 +40,23 @@
       groupName: "minor updates",
     },
     {
+      description: "OpenTofu: separate from apps, needs an apply",
+      matchManagers: ["terraform"],
+      matchUpdateTypes: ["minor"],
+      groupName: "opentofu",
+    },
+    {
+      description: "The hcloud-k8s module pins this provider",
+      matchManagers: ["terraform"],
+      matchPackageNames: ["siderolabs/talos"],
+      enabled: false,
+    },
+    {
+      description: "Private images Renovate cannot read",
+      matchPackageNames: ["registry.funcom.com/**", "ghcr.io/idarlafish/soulmask-server"],
+      enabled: false,
+    },
+    {
       description: "Major version bumps: labelled, never auto-merged, manual review",
       matchUpdateTypes: ["major"],
       labels: ["major-update"],
