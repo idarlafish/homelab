@@ -47,7 +47,7 @@ flowchart TD
 
     subgraph GAMES[game-servers cluster · Talos · cx43]
         MC[minecraft]
-        OTH[+ 10 others]
+        OTH[+ others]
         VLG[velero + node-agent]
     end
 
@@ -90,9 +90,9 @@ flowchart TD
 | **grafana** | dashboards (kube-prometheus-stack) | ![](https://status.la.fish/api/v1/endpoints/homelab_grafana/uptimes/7d/badge.svg) |
 | **prometheus** | metrics; fronted by oauth2-proxy | ![](https://status.la.fish/api/v1/endpoints/homelab_prometheus/uptimes/7d/badge.svg) |
 | **alertmanager** | alert routing to Telegram; pings healthchecks.io, which alerts when the pings stop | |
-| **loki** + **alloy** | centralized log aggregation; Alloy DaemonSet ships pod logs to Loki, Grafana queries via the Loki datasource | |
+| **loki** + **alloy** | pod logs, read in Grafana | |
 | **gatus** | public status page at `status.la.fish` | |
-| **filebrowser** | NFS bridge over booklore's PVC (rclone serve nfs + csi-driver-nfs) | |
+| **filebrowser** | web file manager for the book files | |
 | **velero** + node-agent | daily Kopia backups to R2 | |
 | **cloudflared** | Cloudflare Tunnel | |
 | **xray-reality** | VPN, directly on the node's port 443 | |
@@ -120,10 +120,6 @@ Every push runs `.github/workflows/validate.yaml`:
 - **conftest** with five Rego policies in `policy/`
 - **tofu fmt -check** + **tofu validate** per infra root
 - **renovate-config-validator** for `renovate.json5`
-
-Renovate merges patch and minor updates itself after 7 days, on green CI.
-
-Gatus tracks the latest completed `main` run of this workflow and of `telegram-notify`'s CI in a **CI** group on [status.la.fish](https://status.la.fish), via the unauthenticated GitHub REST API (60 req/hr per IP — keep the 5m interval).
 
 | Repo | Workflow | Status |
 |---|---|---|
