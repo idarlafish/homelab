@@ -24,7 +24,7 @@ spec:
         fsGroup: 2000
       containers:
         - name: gatus
-          image: ghcr.io/twin/gatus:v5.35.0
+          image: ghcr.io/twin/gatus:v5.38.0
           ports:
             - name: http
               containerPort: 8080

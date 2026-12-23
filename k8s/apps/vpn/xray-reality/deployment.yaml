@@ -20,7 +20,7 @@ spec:
       dnsPolicy: ClusterFirstWithHostNet
       initContainers:
         - name: config-templater
-          image: busybox:1.37
+          image: busybox:1.38
           command: ["sh", "-c"]
           args:
             - |
@@ -52,7 +52,7 @@ spec:
               mountPath: /etc/xray
       containers:
         - name: xray
-          image: ghcr.io/xtls/xray-core:26.5.3
+          image: ghcr.io/xtls/xray-core:26.12.22
           args: ["run", "-config", "/etc/xray/config.json"]
           ports:
             - containerPort: 443

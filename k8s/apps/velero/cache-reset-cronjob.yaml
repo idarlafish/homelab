@@ -50,7 +50,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: kubectl
-              image: alpine/kubectl:1.33.4
+              image: alpine/kubectl:1.38.0
               args: [delete, pod, -n, velero, -l, "name=velero", --wait=false]
               resources:
                 requests: { cpu: 10m, memory: 32Mi }

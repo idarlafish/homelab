@@ -28,7 +28,7 @@ jobs:
         run: cp -r "${{ steps.kustomize.outputs.directory }}/." ./_rendered
 
       - name: Validate manifests against K8s schemas
-        uses: docker://ghcr.io/yannh/kubeconform:v0.7.0
+        uses: docker://ghcr.io/yannh/kubeconform:v0.8.0
         with:
           args: >-
             -strict -ignore-missing-schemas -skip Secret
