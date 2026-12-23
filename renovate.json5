@@ -10,8 +10,8 @@
   schedule: ["at any time"],
   timezone: "Europe/Riga",
 
-  // Cap open PRs. Without this, Renovate can carpet-bomb on first run.
-  prConcurrentLimit: 5,
+  // No cap: unmerged PRs would block every other update, security fixes included.
+  prConcurrentLimit: 0,
   prHourlyLimit: 0,
 
   // Kubernetes manager: image: tags in Deployments/StatefulSets/CronJobs/etc.
@@ -33,6 +33,11 @@
       matchCurrentVersion: "!/^0/",
       minimumReleaseAge: "7 days",
       automerge: true,
+    },
+    {
+      description: "Minor updates: one PR to review",
+      matchUpdateTypes: ["minor"],
+      groupName: "minor updates",
     },
     {
       description: "Major version bumps: labelled, never auto-merged, manual review",
