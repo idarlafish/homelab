@@ -4,5 +4,6 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - helm-repos.yaml
+  - pvc.yaml
   - grafana-oidc-secret.yaml
   - kube-prometheus-stack.yaml

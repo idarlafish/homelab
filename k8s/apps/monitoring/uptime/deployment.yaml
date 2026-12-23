@@ -21,7 +21,7 @@ spec:
         checksum/config: 919bb879e024e88f777ade9648832057aabb3a790da8fb00e5ca08442516128b
     spec:
       securityContext:
-        fsGroup: 65532
+        fsGroup: 2000 # same as Prometheus: the volume is shared
       containers:
         - name: gatus
           image: ghcr.io/twin/gatus:v5.35.0
@@ -49,6 +49,7 @@ spec:
               readOnly: true
             - name: data
               mountPath: /data
+              subPath: gatus
           readinessProbe:
             httpGet:
               path: /health
@@ -70,4 +71,4 @@ spec:
             name: gatus-config
         - name: data
           persistentVolumeClaim:
-            claimName: gatus-data
+            claimName: data-prometheus-kube-prometheus-stack-prometheus-0

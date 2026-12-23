@@ -1,0 +1,14 @@
+---
+# Shared by Prometheus, Loki, Grafana and Gatus. The name is the one the Prometheus StatefulSet expects.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-prometheus-kube-prometheus-stack-prometheus-0
+  namespace: monitoring
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: hcloud-volumes-encrypted
+  volumeName: pv-monitoring-data

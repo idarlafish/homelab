@@ -14,11 +14,34 @@ spec:
         kind: HelmRepository
         name: grafana-community
         namespace: flux-system
+  # The chart cannot set a subPath on its data volume.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: StatefulSet
+              name: loki
+            patch: |
+              apiVersion: apps/v1
+              kind: StatefulSet
+              metadata:
+                name: loki
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: loki
+                        volumeMounts:
+                          - name: storage
+                            mountPath: /var/loki
+                            subPath: loki
   values:
     deploymentMode: Monolithic
 
     loki:
       auth_enabled: false
+      podSecurityContext:
+        fsGroup: 2000 # same as Prometheus: the volume is shared
       commonConfig:
         replication_factor: 1
       schemaConfig:
@@ -46,11 +69,10 @@ spec:
     singleBinary:
       replicas: 1
       persistence:
-        enabled: true
-        enableStatefulSetAutoDeletePVC: false
-        storageClass: hcloud-volumes-encrypted
-        accessModes: [ReadWriteOnce]
-        size: 10Gi
+        enabled: false
+        dataVolumeParameters:
+          persistentVolumeClaim:
+            claimName: data-prometheus-kube-prometheus-stack-prometheus-0
       resources:
         requests:
           cpu: 10m

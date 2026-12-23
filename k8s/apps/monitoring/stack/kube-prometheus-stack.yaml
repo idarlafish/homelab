@@ -25,6 +25,7 @@ spec:
     prometheus:
       prometheusSpec:
         retention: 14d
+        retentionSize: 7GB # the volume is shared
         resources:
           requests:
             cpu: 1m
@@ -37,7 +38,7 @@ spec:
         storageSpec:
           volumeClaimTemplate:
             metadata:
-              name: db
+              name: data
             spec:
               accessModes: [ReadWriteOnce]
               storageClassName: hcloud-volumes-encrypted
@@ -101,7 +102,10 @@ spec:
           disable_plugins: elasticsearch
       persistence:
         enabled: true
-        size: 10Gi
+        existingClaim: data-prometheus-kube-prometheus-stack-prometheus-0
+        subPath: grafana
+      securityContext:
+        fsGroup: 2000 # same as Prometheus: the volume is shared
       resources:
         requests:
           cpu: 1m

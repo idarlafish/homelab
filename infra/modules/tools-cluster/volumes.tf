@@ -29,18 +29,19 @@ resource "kubernetes_persistent_volume_v1" "booklore_books" {
   }
 }
 
-resource "hcloud_volume" "gatus_data" {
-  name     = "${var.name}-gatus-data"
+# Shared by Prometheus, Loki, Grafana and Gatus, each in its own subPath.
+resource "hcloud_volume" "monitoring_data" {
+  name     = "${var.name}-monitoring-data"
   size     = 10
   location = var.location
 }
 
-resource "kubernetes_persistent_volume_v1" "gatus_data" {
+resource "kubernetes_persistent_volume_v1" "monitoring_data" {
   metadata {
-    name = "pv-gatus-data"
+    name = "pv-monitoring-data"
   }
   spec {
-    capacity                         = { storage = "${hcloud_volume.gatus_data.size}Gi" }
+    capacity                         = { storage = "${hcloud_volume.monitoring_data.size}Gi" }
     access_modes                     = ["ReadWriteOnce"]
     persistent_volume_reclaim_policy = "Retain"
     storage_class_name               = "hcloud-volumes-encrypted"
@@ -48,45 +49,19 @@ resource "kubernetes_persistent_volume_v1" "gatus_data" {
     persistent_volume_source {
       csi {
         driver        = "csi.hetzner.cloud"
-        volume_handle = hcloud_volume.gatus_data.id
+        volume_handle = hcloud_volume.monitoring_data.id
         fs_type       = "ext4"
+        # The storage class alone does not encrypt a static PV.
+        node_publish_secret_ref {
+          name      = "hcloud-csi-secret"
+          namespace = "kube-system"
+        }
       }
     }
 
     claim_ref {
       namespace = "monitoring"
-      name      = "gatus-data"
-    }
-  }
-}
-
-resource "hcloud_volume" "loki_data" {
-  name     = "${var.name}-loki-data"
-  size     = 10
-  location = var.location
-}
-
-resource "kubernetes_persistent_volume_v1" "loki_data" {
-  metadata {
-    name = "pv-loki-data"
-  }
-  spec {
-    capacity                         = { storage = "${hcloud_volume.loki_data.size}Gi" }
-    access_modes                     = ["ReadWriteOnce"]
-    persistent_volume_reclaim_policy = "Retain"
-    storage_class_name               = "hcloud-volumes-encrypted"
-
-    persistent_volume_source {
-      csi {
-        driver        = "csi.hetzner.cloud"
-        volume_handle = hcloud_volume.loki_data.id
-        fs_type       = "ext4"
-      }
-    }
-
-    claim_ref {
-      namespace = "monitoring"
-      name      = "storage-loki-0"
+      name      = "data-prometheus-kube-prometheus-stack-prometheus-0"
     }
   }
 }
