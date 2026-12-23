@@ -25,7 +25,7 @@ spec:
         runAsGroup: 0
       containers:
         - name: filebrowser
-          image: gtstef/filebrowser:1.3.1-stable-slim
+          image: gtstef/filebrowser:2.1.1-stable-slim
           ports:
             - name: http
               containerPort: 80
@@ -36,8 +36,8 @@ spec:
           env:
             - name: FILEBROWSER_CONFIG
               value: /etc/filebrowser/config.yaml
-            - name: FILEBROWSER_DATABASE
-              value: /home/filebrowser/data/database.db
+            - name: FILEBROWSER_DATABASE_PATH
+              value: /home/filebrowser/data/database.sqlite
             - name: FILEBROWSER_OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:

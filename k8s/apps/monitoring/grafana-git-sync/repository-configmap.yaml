@@ -13,6 +13,7 @@ data:
       "spec": {
         "title": "Homelab",
         "sync": {"enabled": true, "intervalSeconds": 60, "target": "folder"},
+        "webhook": {"disabled": true},
         "workflows": ["write", "branch"],
         "type": "github",
         "github": {

@@ -6,9 +6,12 @@ metadata:
   namespace: files
 data:
   config.yaml: |
-    server:
+    http:
       port: 80
       baseURL: "/"
+      trustProxyHeaders: true
+      trustedProxies: ["${POD_CIDR}"]
+    server:
       sources:
         - path: /srv/books
           name: books

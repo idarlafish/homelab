@@ -36,9 +36,10 @@ spec:
               readOnly: true
           command:
             - sh
-            - -ceu
+            - -ceuo
+            - pipefail
             - |
-              apk add --no-cache curl gettext
+              apk add --no-cache curl gettext jq
 
               for i in $(seq 1 30); do
                 curl -fsS -o /dev/null "$GRAFANA_SERVER/api/health" && break
@@ -52,7 +53,12 @@ spec:
                 -H "Authorization: Bearer $GRAFANA_TOKEN" \
                 "$API/tools-dashboards")
               if [ "$STATUS" = "200" ]; then
-                echo "Repository tools-dashboards already exists, nothing to do"
+                jq '{spec}' /etc/manifests/repository.json > /work/patch.json
+                curl -sS --fail-with-body -X PATCH \
+                  -H "Authorization: Bearer $GRAFANA_TOKEN" \
+                  -H "Content-Type: application/merge-patch+json" \
+                  "$API/tools-dashboards" -d @/work/patch.json | jq -c '.spec // .'
+                echo "Repository updated"
                 exit 0
               fi
 

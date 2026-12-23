@@ -6,10 +6,12 @@ metadata:
   namespace: monitoring
 spec:
   interval: 30m
+  upgrade:
+    crds: CreateReplace
   chart:
     spec:
       chart: kube-prometheus-stack
-      version: "<86.0.0"
+      version: "<97.0.0"
       sourceRef:
         kind: HelmRepository
         name: prometheus-community

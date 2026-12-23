@@ -21,7 +21,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: dragonwilds
-          image: indifferentbroccoli/runescape-dragonwilds-server-docker:v1.0.1
+          image: indifferentbroccoli/runescape-dragonwilds-server-docker:v1.0.3
           imagePullPolicy: IfNotPresent
           env:
             - name: ADMIN_PASSWORD

@@ -17,7 +17,7 @@ jobs:
     name: Manifests + policies
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: int128/kustomize-action@v1
         id: kustomize
@@ -52,7 +52,7 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -70,7 +70,7 @@ jobs:
     name: Renovate config
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
@@ -92,7 +92,7 @@ jobs:
           - infra/game-volumes
           - infra/r2
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: opentofu/setup-opentofu@v2
       - name: tofu fmt -check
         run: tofu fmt -check -recursive ${{ matrix.dir }}
