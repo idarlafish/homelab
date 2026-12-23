@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 Operational rules and gotchas for this monorepo. See [README.md](README.md) for layout, services, and infra overview. Per-game runbooks live in `k8s/apps/game-servers/<game>/README.md`.
 
