@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: valheim
-          image: mbround18/valheim:3.6.0
+          image: mbround18/valheim:3.9.3
           imagePullPolicy: Always
           env:
             - name: PASSWORD

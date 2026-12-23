@@ -17,7 +17,7 @@ spec:
     spec:
       initContainers:
         - name: resolve-mods
-          image: curlimages/curl:8.22.0
+          image: curlimages/curl:8.24.0
           command: ["sh", "-c"]
           args:
             - |
@@ -62,7 +62,7 @@ spec:
             - name: work
               mountPath: /work
         - name: filter-mods
-          image: brammys/necesse-server:1-3-3
+          image: brammys/necesse-server:1-4-1
           command: ["sh", "-c"]
           args:
             - |
@@ -85,7 +85,7 @@ spec:
               subPath: mods
       containers:
         - name: necesse
-          image: brammys/necesse-server:1-3-3
+          image: brammys/necesse-server:1-4-1
           imagePullPolicy: Always
           env:
             - name: PASSWORD
