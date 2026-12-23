@@ -45,6 +45,10 @@ module "flux_bootstrap" {
 
   gitops_resources = {
     instance_yaml = var.flux_instance_yaml
+    # The web page has no login until k8s/apps/flux-web configures it.
+    operator_chart = {
+      values_yaml = yamlencode({ web = { enabled = false } })
+    }
   }
 
   managed_resources = {

@@ -53,6 +53,11 @@ spec:
       wait: true
       dependsOn:
         - name: monitoring-stack
+    - name: flux-web
+      path: ./k8s/apps/flux-web
+      wait: true
+      dependsOn:
+        - name: pocket-id
     - name: vault
       path: ./k8s/apps/vault
       wait: true
@@ -111,6 +116,7 @@ spec:
             BUCKET_NAME: tools-backups
             HOSTNAME_AUTH: auth.la.fish
             HOSTNAME_BOOKLORE: booklore.la.fish
+            HOSTNAME_FLUX: flux.la.fish
             HOSTNAME_GRAFANA: grafana.la.fish
             HOSTNAME_PROMETHEUS: prometheus.la.fish
             HOSTNAME_VAULT: vault.la.fish

@@ -39,6 +39,7 @@ flowchart TD
         CFD --> O2P[oauth2-proxy<br/>login via pocket-id] --> PRM[prometheus]
         PRM -.-> AM[alertmanager]
         CFD --> GTS[gatus]
+        CFD --> FLX[flux web page]
         ALY[alloy DaemonSet] -.->|pod logs| LK[loki]
         GRF -.-> LK
 
@@ -90,6 +91,7 @@ flowchart TD
 | **vaultwarden** | password manager; SSO via Pocket ID; `/admin` gated by oauth2-proxy | ![](https://status.la.fish/api/v1/endpoints/homelab_vault/uptimes/7d/badge.svg) |
 | **grafana** | dashboards (kube-prometheus-stack) | ![](https://status.la.fish/api/v1/endpoints/homelab_grafana/uptimes/7d/badge.svg) |
 | **prometheus** | metrics; fronted by oauth2-proxy | ![](https://status.la.fish/api/v1/endpoints/homelab_prometheus/uptimes/7d/badge.svg) |
+| **flux** | deployment status page; login via Pocket ID, `admin` group only | |
 | **alertmanager** | alert routing to Telegram; pings healthchecks.io, which alerts when the pings stop | |
 | **loki** + **alloy** | pod logs, read in Grafana | |
 | **gatus** | public status page at `status.la.fish` | |

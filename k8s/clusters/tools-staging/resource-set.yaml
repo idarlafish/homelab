@@ -95,6 +95,7 @@ spec:
             BUCKET_NAME: tools-staging-backups
             HOSTNAME_AUTH: auth.la.fish
             HOSTNAME_BOOKLORE: booklore-staging.la.fish
+            HOSTNAME_FLUX: flux.la.fish
             HOSTNAME_GRAFANA: grafana-staging.la.fish
             HOSTNAME_PROMETHEUS: prometheus-staging.la.fish
             HOSTNAME_VAULT: vault.la.fish

@@ -23,6 +23,7 @@ module "cluster" {
   tunnel_routes = [
     { hostname = "auth.${local.cloudflare_zone_name}", service = "http://pocket-id.pocket-id.svc.cluster.local:1411" },
     { hostname = "booklore.${local.cloudflare_zone_name}", service = "http://booklore.booklore.svc.cluster.local:6060" },
+    { hostname = "flux.${local.cloudflare_zone_name}", service = "http://flux-operator.flux-system.svc.cluster.local:9080" },
     { hostname = "grafana.${local.cloudflare_zone_name}", service = "http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local:80" },
     { hostname = "prometheus.${local.cloudflare_zone_name}", service = "http://oauth2-proxy-prometheus.monitoring.svc.cluster.local:4180" },
     { hostname = "status.${local.cloudflare_zone_name}", service = "http://gatus.monitoring.svc.cluster.local:8080" },
