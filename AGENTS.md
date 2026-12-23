@@ -9,6 +9,7 @@ Operational rules and gotchas for this monorepo. See [README.md](README.md) for 
 - **No Traefik / no Ingress on tools** — everything goes through Cloudflare Tunnel, except xray on node port 443. New services on tools cluster need a Tunnel route in `infra/<env>/main.tf`, not an Ingress.
 - **All Hetzner-running clusters are Flux-managed.** Manifests in git are the source of truth. Edit manifest → commit → push → Flux reconciles within 10 min. Never `kubectl scale` / `kubectl edit` Flux-managed resources — they're reverted at the next reconcile.
 - **No new `kubectl create secret`.** SOPS-encrypted secrets live with their app under `k8s/apps/.../<name>-secret.yaml`. To rotate: `sops <path>`. To create new: see [docs/sops.md](docs/sops.md).
+- **Network rules:** vault, pocket-id, booklore and files only accept listed connections. To let another app reach one, edit `networkpolicy.yaml` of the app being reached. A missing rule shows up as a timeout, not an error.
 - **PodSecurity baseline is enforced cluster-wide** on Talos. Namespaces hosting privileged workloads (`monitoring` for node-exporter, `vpn` for xray) carry `pod-security.kubernetes.io/enforce: privileged` labels.
 - **Commits:** never add `Co-Authored-By`.
 

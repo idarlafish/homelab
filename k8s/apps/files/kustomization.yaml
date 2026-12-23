@@ -9,3 +9,4 @@ resources:
   - configmap.yaml
   - service.yaml
   - deployment.yaml
+  - networkpolicy.yaml

@@ -9,3 +9,4 @@ resources:
   - pvc.yaml
   - mariadb
   - books-nfs
+  - networkpolicy.yaml
