@@ -10,3 +10,4 @@ resources:
   - deployment.yaml
   - service.yaml
   - oauth2-proxy.yaml
+  - networkpolicy.yaml

@@ -9,3 +9,4 @@ resources:
   - service.yaml
   - deployment.yaml
   - servicemonitor.yaml
+  - networkpolicy.yaml
