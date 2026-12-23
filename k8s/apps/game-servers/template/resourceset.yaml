@@ -1,0 +1,132 @@
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: games
+  namespace: flux-system
+spec:
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      selector:
+        matchLabels:
+          template: game
+  resourcesTemplate: |
+    << $game := inputs.provider.name >>
+    ---
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: << $game >>-cm
+      namespace: << $game >>
+    data: << inputs.config | toYaml | nindent 2 >>
+    ---
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: << $game >>
+      namespace: << $game >>
+      labels:
+        app: << $game >>
+    spec:
+      type: NodePort
+      selector:
+        app: << $game >>
+      ports:
+    <<- range $p := inputs.ports >>
+        - name: << $p.name >>
+          port: << $p.port >>
+          targetPort: << $p.port >>
+          nodePort: << $p.nodePort >>
+          protocol: << $p.protocol >>
+    <<- end >>
+    ---
+    apiVersion: apps/v1
+    kind: StatefulSet
+    metadata:
+      name: << $game >>
+      namespace: << $game >>
+    spec:
+      replicas: << inputs.replicas >>
+      serviceName: << $game >>
+      selector:
+        matchLabels:
+          app: << $game >>
+      template:
+        metadata:
+          labels:
+            app: << $game >>
+        spec:
+    <<- with get inputs "pod" >><< . | toYaml | nindent 6 >><< end >>
+          containers:
+            - name: << $game >>
+              image: << inputs.image >>
+              imagePullPolicy: Always
+    <<- with get inputs "command" >>
+              command: << . | toJson >>
+    <<- end >>
+              envFrom:
+                - configMapRef:
+                    name: << $game >>-cm
+    <<- with get inputs "secrets" >>
+              env:
+    <<- range $env, $key := . >>
+                - name: << $env >>
+                  valueFrom:
+                    secretKeyRef:
+                      name: << $game >>-secrets
+                      key: << $key >>
+    <<- end >>
+    <<- end >>
+              resources:
+                requests:
+                  cpu: << inputs.cpu | quote >>
+                  memory: << inputs.memory >>
+                limits:
+                  memory: << get inputs "memoryLimit" | default inputs.memory >>
+              ports:
+    <<- range $p := inputs.ports >>
+                - name: << $p.name >>
+                  containerPort: << $p.port >>
+                  protocol: << $p.protocol >>
+    <<- end >>
+    <<- with get inputs "probe" >>
+              startupProbe: << . | toYaml | nindent 12 >>
+                periodSeconds: 10
+                failureThreshold: << mul inputs.startupMinutes 6 >>
+              livenessProbe: << . | toYaml | nindent 12 >>
+                periodSeconds: 30
+                timeoutSeconds: 5
+              readinessProbe: << . | toYaml | nindent 12 >>
+                periodSeconds: 10
+                timeoutSeconds: 5
+    <<- end >>
+              volumeMounts:
+    <<- range $v := inputs.volumes >>
+    <<- range $m := get $v "mounts" | default list >>
+                - name: << $v.name >>
+                  mountPath: << $m.path >>
+    <<- with get $m "subPath" >>
+                  subPath: << . >>
+    <<- end >>
+    <<- end >>
+    <<- end >>
+          volumes:
+    <<- range $v := inputs.volumes >>
+    <<- if not (get $v "size") >>
+            - name: << $v.name >>
+              emptyDir: {}
+    <<- end >>
+    <<- end >>
+      volumeClaimTemplates:
+    <<- range $v := inputs.volumes >>
+    <<- if get $v "size" >>
+        - metadata:
+            name: << $v.name >>
+          spec:
+            accessModes: [ReadWriteOnce]
+            storageClassName: hcloud-volumes
+            resources:
+              requests:
+                storage: << $v.size >>
+    <<- end >>
+    <<- end >>

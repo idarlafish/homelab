@@ -1,0 +1,43 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: core-keeper
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: core-keeper
+  namespace: flux-system
+  labels:
+    template: game
+spec:
+  type: Static
+  defaultValues:
+    replicas: 0
+    image: escaping/core-keeper-dedicated:v2.8.1
+    cpu: "250m"
+    memory: 2Gi
+    ports:
+      - {name: game, port: 30668, nodePort: 30668, protocol: UDP}
+    volumes:
+      - name: core-keeper-data
+        size: 10Gi
+        mounts:
+          - {path: /home/steam/core-keeper-data}
+    secrets:
+      PASSWORD: serverPassword
+      MODIO_API_KEY: modioApiKey
+      MODIO_API_URL: modioApiUrl
+    config:
+      TZ: "UTC"
+      WORLD_NAME: "Fabler"
+      MAX_PLAYERS: "10"
+      WORLD_INDEX: "0"
+      WORLD_MODE: "4"
+      SERVER_IP: "0.0.0.0"
+      ALLOW_ONLY_PLATFORM: "Steam"
+      PUID: "1000"
+      PGID: "1000"
+      MODS_ENABLED: "true"
+      MODS: "infinite-ore-boulders-dedicated-linux,keep-inventory-on-death-for-dedicated-servers"

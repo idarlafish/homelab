@@ -10,6 +10,10 @@ spec:
       path: ./k8s/apps/game-servers/alchemy-factory
       wait: true
       dependsOn: []
+    - name: game-template
+      path: ./k8s/apps/game-servers/template
+      wait: true
+      dependsOn: []
     - name: core-keeper
       path: ./k8s/apps/game-servers/core-keeper
       wait: true
@@ -51,10 +55,9 @@ spec:
       path: ./k8s/apps/game-servers/necesse
       wait: true
       dependsOn: []
-    # palworld: wait:false because PVC stays Pending under WaitForFirstConsumer + replicas:0
     - name: palworld
       path: ./k8s/apps/game-servers/palworld
-      wait: false
+      wait: true
       dependsOn: []
     - name: satisfactory
       path: ./k8s/apps/game-servers/satisfactory

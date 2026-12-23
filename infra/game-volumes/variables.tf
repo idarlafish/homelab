@@ -18,7 +18,7 @@ variable "games" {
     foundry         = { enabled = false, volumes = { data = { claim = "foundry-saves-foundry-0", size = 10 } } }
     minecraft       = { enabled = false, volumes = { data = { claim = "minecraft-data-minecraft-0", size = 10 } } }
     necesse         = { enabled = false, volumes = { data = { claim = "necesse-data-necesse-0", size = 10 } } }
-    palworld        = { enabled = false, volumes = { data = { claim = "palworld-datadir", size = 40 } } }
+    palworld        = { enabled = false, volumes = { data = { claim = "datadir-palworld-0", size = 40 } } }
     soulmask        = { enabled = false, volumes = { data = { claim = "soulmask-data-soulmask-0", size = 15 } } }
     valheim         = { enabled = false, volumes = { data = { claim = "valheim-data-valheim-0", size = 10 } } }
     vrising         = { enabled = false, volumes = { data = { claim = "vrising-data-vrising-0", size = 10 } } }

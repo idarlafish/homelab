@@ -19,7 +19,7 @@
 
 ## Architecture
 
-The image is self-contained (see the [`idarlafish/soulmask-server`](https://github.com/idarlafish/soulmask-server) README). All operational logic — auto-reboot, auto-update-on-restart, signal handling — runs inside the container via `init.sh` + `start.sh` + `supercronic`. The namespace has **no k8s CronJobs, no RBAC, no external orchestration** — just Namespace + ConfigMap + Service + StatefulSet, applied by Flux from this directory. Secrets `soulmask-secrets` and `ghcr-secret` are SOPS-encrypted alongside this directory's manifests. Backups are handled by Velero — see `k8s/apps/velero/schedules-game-servers/soulmask.yaml` and the manual backup ritual in `docs/disaster-recovery.md`.
+The image is self-contained (see the [`idarlafish/soulmask-server`](https://github.com/idarlafish/soulmask-server) README). All operational logic — auto-reboot, auto-update-on-restart, signal handling — runs inside the container via `init.sh` + `start.sh` + `supercronic`. The namespace has **no k8s CronJobs, no RBAC, no external orchestration** — just Namespace + ConfigMap + Service + StatefulSet, applied by Flux from this directory. Secrets `soulmask-secrets` and `ghcr-secret` are SOPS-encrypted alongside this directory's manifests. Backups are handled by Velero — see `k8s/apps/velero/schedules-game-servers/games.yaml` and the manual backup ritual in `docs/disaster-recovery.md`.
 
 All commands below assume `KUBECONFIG=.kube/game-servers` from the repo root.
 
@@ -68,15 +68,15 @@ KUBECONFIG=.kube/game-servers kubectl rollout restart statefulset/soulmask -n so
 
 ### Pause / Resume
 
-`replicas` in `statefulset.yaml` is the source of truth. Edit + push:
+`replicas` in `game.yaml` is the source of truth. Edit + push:
 
 ```bash
 # Stop (frees RAM for other games):
-sed -i '' 's/replicas: 1/replicas: 0/' k8s/apps/game-servers/soulmask/statefulset.yaml
+sed -i '' 's/replicas: 1/replicas: 0/' k8s/apps/game-servers/soulmask/game.yaml
 git commit -am "chore(soulmask): stop" && git push
 
 # Start:
-sed -i '' 's/replicas: 0/replicas: 1/' k8s/apps/game-servers/soulmask/statefulset.yaml
+sed -i '' 's/replicas: 0/replicas: 1/' k8s/apps/game-servers/soulmask/game.yaml
 git commit -am "chore(soulmask): start" && git push
 
 # Force immediate reconcile (otherwise wait ≤10 min):
@@ -87,7 +87,7 @@ KUBECONFIG=.kube/game-servers flux reconcile kustomization soulmask -n flux-syst
 
 ### Apply config changes
 
-After editing `configmap.yaml` or `statefulset.yaml`:
+After editing `game.yaml`:
 
 ```bash
 git add k8s/apps/game-servers/soulmask/ && git commit -m "tweak soulmask config" && git push
@@ -103,11 +103,11 @@ KUBECONFIG=.kube/game-servers kubectl rollout restart statefulset/soulmask -n so
 
 ### Change the auto-reboot schedule
 
-Edit `AUTO_REBOOT_CRON_EXPRESSION` in `configmap.yaml`, reapply, and roll the pod. `init.sh` reads the env var at startup and configures supercronic accordingly. Set `AUTO_REBOOT_ENABLED: "false"` to disable the in-container cron entirely.
+Edit `AUTO_REBOOT_CRON_EXPRESSION` in `game.yaml`, reapply, and roll the pod. `init.sh` reads the env var at startup and configures supercronic accordingly. Set `AUTO_REBOOT_ENABLED: "false"` to disable the in-container cron entirely.
 
 ### Pin a Soulmask version
 
-Add `SKIP_UPDATE: "1"` to `configmap.yaml`. `start.sh` will skip the SteamCMD call on next (re)start and launch whatever is already on the PVC.
+Add `SKIP_UPDATE: "1"` to `game.yaml`. `start.sh` will skip the SteamCMD call on next (re)start and launch whatever is already on the PVC.
 
 ## Gameplay tuning
 

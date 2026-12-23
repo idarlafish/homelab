@@ -11,7 +11,7 @@ Node IP: `tofu -chdir=infra/game-servers output server_ip`.
 ## Admin
 
 No RCON and no Steam query protocol — the only console is the server process's stdin, which isn't
-reachable without `stdin: true` on the pod. In-game admin comes from `OWNER` in `configmap.yaml`
+reachable without `stdin: true` on the pod. In-game admin comes from `OWNER` in `game.yaml`
 (currently `Echo`); use `/players`, `/kick` etc. in chat.
 
 ## Mods
@@ -41,5 +41,5 @@ so it has to survive restarts.
 
 ## Start / stop
 
-Same as the other games — edit `replicas` in `statefulset.yaml`, commit, push. See
+Same as the other games — edit `replicas` in `game.yaml`, commit, push. See
 [minecraft/README.md](../minecraft/README.md#pause--resume).

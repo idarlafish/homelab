@@ -1,0 +1,28 @@
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: game-schedules
+  namespace: flux-system
+spec:
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      selector:
+        matchLabels:
+          template: game
+  resourcesTemplate: |
+    apiVersion: velero.io/v1
+    kind: Schedule
+    metadata:
+      name: << inputs.provider.name >>
+      namespace: velero
+    spec:
+      schedule: "0 3 * * *"
+      template:
+        includedNamespaces: [<< inputs.provider.name >>]
+        storageLocation: r2
+        ttl: 336h0m0s
+        defaultVolumesToFsBackup: true
+    <<- with get inputs "backupHooks" >>
+        hooks: << . | toYaml | nindent 6 >>
+    <<- end >>

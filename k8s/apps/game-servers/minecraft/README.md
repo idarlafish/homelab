@@ -3,7 +3,7 @@
 Modded Minecraft server running on the `game-servers` k3s cluster using [itzg/minecraft-server](https://docker-minecraft-server.readthedocs.io/).
 
 - **Modpack:** [Zagribozha](https://modrinth.com/modpack/zagribozha) (Fabric)
-- **Extra mods:** LuckPerms, Vanilla Permissions (added via `MODRINTH_PROJECTS` in configmap)
+- **Extra mods:** LuckPerms, Vanilla Permissions (added via `MODRINTH_PROJECTS` in `game.yaml`)
 - **Port:** 25565 (NodePort 30565)
 
 All commands below assume `KUBECONFIG=.kube/game-servers` from the repo root.
@@ -45,7 +45,7 @@ KUBECONFIG=infra/game-servers/kubeconfig \
 Manifest is the source of truth — Flux reconciles within 10 min of every push.
 
 ```bash
-# Edit configmap.yaml or statefulset.yaml, then:
+# Edit game.yaml, then:
 git add k8s/apps/game-servers/minecraft/ && git commit -m "tweak minecraft config" && git push
 
 # Optional — force immediate reconcile instead of waiting:
@@ -62,15 +62,15 @@ KUBECONFIG=.kube/game-servers kubectl rollout restart statefulset/minecraft -n m
 
 ## Pause / Resume
 
-The game's `replicas` field in `statefulset.yaml` is the source of truth. Edit + push:
+The game's `replicas` field in `game.yaml` is the source of truth. Edit + push:
 
 ```bash
 # Stop:
-sed -i '' 's/replicas: 1/replicas: 0/' k8s/apps/game-servers/minecraft/statefulset.yaml
+sed -i '' 's/replicas: 1/replicas: 0/' k8s/apps/game-servers/minecraft/game.yaml
 git commit -am "chore(minecraft): stop" && git push
 
 # Start:
-sed -i '' 's/replicas: 0/replicas: 1/' k8s/apps/game-servers/minecraft/statefulset.yaml
+sed -i '' 's/replicas: 0/replicas: 1/' k8s/apps/game-servers/minecraft/game.yaml
 git commit -am "chore(minecraft): start" && git push
 
 # Force immediate reconcile (otherwise wait ≤10 min):

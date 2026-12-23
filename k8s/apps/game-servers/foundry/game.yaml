@@ -1,0 +1,47 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: foundry
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: foundry
+  namespace: flux-system
+  labels:
+    template: game
+spec:
+  type: Static
+  defaultValues:
+    replicas: 0
+    image: luxusburg/docker-foundry:1.7
+    cpu: "250m"
+    memory: 4Gi
+    ports:
+      - {name: game, port: 3724, nodePort: 30724, protocol: UDP}
+    volumes:
+      - name: foundry-saves
+        size: 10Gi
+        mounts:
+          - {path: /home/foundry/persistent_data}
+      - name: server-files
+        mounts:
+          - {path: /home/foundry/server_files}
+    secrets:
+      SERVER_PWD: serverPassword
+    config:
+      TZ: "UTC"
+      SERVER_NAME: "Fabler"
+      WORLD_NAME: "Fabler"
+      SERVER_IS_PUBLIC: "false"
+      SERVER_MAX_PLAYERS: "10"
+      AUTOSAVE_INTERVAL: "300"
+      PAUSE_SERVER_WHEN_EMPTY: "true"
+      ENABLE_MODS: "false"
+      BACKUPS: "true"
+      BACKUP_INTERVAL: "0 * * * *"
+      BACKUP_RETENTION: "10"
+      SERVER_PORT: "3724"
+      PUID: "1000"
+      PGID: "1000"

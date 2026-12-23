@@ -12,7 +12,7 @@ Self-hosted [Enshrouded](https://enshrouded.zendesk.com/) dedicated server, 4 sl
 
 ## Start and stop
 
-`replicas` in `statefulset.yaml` is the switch — it is the only state that matters, so
+`replicas` in `game.yaml` is the switch — it is the only state that matters, so
 flip it in git rather than scaling live.
 
 ```sh
@@ -36,7 +36,7 @@ The volume outlives the cluster and reattaches on rebuild: see
 
 ## Settings
 
-All of `configmap.yaml`, as `SERVER_*` env vars that the image converts into
+All of `config` in `game.yaml`, as `SERVER_*` env vars that the image converts into
 `enshrouded_server.json`. Since image 1.6.0 unknown `SERVER_GS_*` keys are passed
 through generically, so new game settings work without an image bump.
 

@@ -34,6 +34,7 @@ Tofu state lives in Cloudflare R2 bucket `fabler`, encrypted with the SOPS age k
 
 ## Quick reference
 
+- Game servers share one template: [k8s/apps/game-servers/README.md](k8s/apps/game-servers/README.md).
 - Per-game runbook (start/stop, RCON, backup, config changes): `k8s/apps/game-servers/<game>/README.md` — minecraft and soulmask have detailed ones.
 - Game backup: `KUBECONFIG=infra/game-servers/kubeconfig velero backup create <game>-$(date +%Y%m%d-%H%M%S) --from-schedule <game> --wait` (run while the game pod is up so Velero captures volume data — daily 03:00 UTC schedules also exist but only useful when the game is running).
 - Disaster recovery (Velero schedules, restore procedures, full-cluster rebuild): [docs/disaster-recovery.md](docs/disaster-recovery.md).

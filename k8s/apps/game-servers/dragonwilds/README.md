@@ -17,7 +17,7 @@ screen on join.
 
 ## Admin
 
-- `OWNER_ID` in `configmap.yaml` is the owner's Player ID (Settings menu, bottom). Placeholder `0`
+- `OWNER_ID` in `game.yaml` is the owner's Player ID (Settings menu, bottom). Placeholder `0`
   until set — the owner can ban/unban anyone; admins (via `adminPassword` in the in-game Server
   Management screen) can only ban online regular users.
 - Rotate passwords: `sops k8s/apps/game-servers/dragonwilds/dragonwilds-secret.yaml`.
