@@ -22,7 +22,7 @@ jobs:
       TF_VAR_sops_age_key: ${{ secrets.SOPS_AGE_KEY }}
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: opentofu/setup-opentofu@v2
 
