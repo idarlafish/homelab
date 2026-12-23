@@ -64,5 +64,9 @@ prometheus.remote_write "tools" {
   }
   endpoint {
     url = "https://prometheus.la.fish/api/v1/write"
+    basic_auth {
+      username = "game-servers"
+      password = sys.env("PROMETHEUS_PASSWORD")
+    }
   }
 }

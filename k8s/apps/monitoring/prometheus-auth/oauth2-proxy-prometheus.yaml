@@ -38,6 +38,10 @@ spec:
             - --silence-ping-logging=true
             - --scope=openid email profile groups
             - --allowed-group=admin
+            # The game cluster sends its metrics with this password.
+            - --htpasswd-file=/etc/htpasswd/htpasswd
+            - --htpasswd-user-group=admin
+            - --display-htpasswd-form=false
             - --code-challenge-method=S256
           envFrom:
             - secretRef:
@@ -62,6 +66,14 @@ spec:
               memory: 32Mi
             limits:
               memory: 128Mi
+          volumeMounts:
+            - name: htpasswd
+              mountPath: /etc/htpasswd
+              readOnly: true
+      volumes:
+        - name: htpasswd
+          secret:
+            secretName: prometheus-htpasswd
 ---
 apiVersion: v1
 kind: Service

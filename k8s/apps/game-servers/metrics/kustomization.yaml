@@ -6,6 +6,7 @@ resources:
   - namespace.yaml
   - rbac.yaml
   - deployment.yaml
+  - prometheus-write-secret.yaml
 configMapGenerator:
   - name: alloy-config
     files:

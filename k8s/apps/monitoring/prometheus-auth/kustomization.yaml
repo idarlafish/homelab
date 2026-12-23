@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - oauth2-proxy-prometheus.yaml
   - oauth2-proxy-prometheus-secret.yaml
+  - htpasswd-secret.yaml

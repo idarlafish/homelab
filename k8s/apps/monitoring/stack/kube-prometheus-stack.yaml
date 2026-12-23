@@ -71,7 +71,6 @@ spec:
         security:
           disable_initial_admin_creation: true
         auth:
-          oauth_allow_insecure_email_lookup: true
           disable_login_form: true
           oauth_auto_login: false
         auth.basic:

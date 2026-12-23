@@ -16,11 +16,11 @@ spec:
       labels:
         app: vaultwarden
       annotations:
-        pre.hook.backup.velero.io/container: sqlite-backup
-        pre.hook.backup.velero.io/command: '["sh","-c","sqlite3 /data/db.sqlite3 \".backup /data/db-backup.sq3\""]'
+        pre.hook.backup.velero.io/container: vaultwarden
+        pre.hook.backup.velero.io/command: '["/vaultwarden","backup"]'
         pre.hook.backup.velero.io/timeout: 2m
-        post.hook.backup.velero.io/container: sqlite-backup
-        post.hook.backup.velero.io/command: '["rm","-f","/data/db-backup.sq3"]'
+        post.hook.backup.velero.io/container: vaultwarden
+        post.hook.backup.velero.io/command: '["sh","-c","rm -f /data/db_*.sqlite3"]'
         post.hook.backup.velero.io/timeout: 30s
     spec:
       enableServiceLinks: false
@@ -55,18 +55,6 @@ spec:
               memory: 64Mi
             limits:
               memory: 256Mi
-        - name: sqlite-backup
-          image: alpine:3.25
-          command: ["sh","-c","apk add --no-cache sqlite >/dev/null && exec sleep infinity"]
-          volumeMounts:
-            - name: data
-              mountPath: /data
-          resources:
-            requests:
-              cpu: 1m
-              memory: 16Mi
-            limits:
-              memory: 128Mi
       volumes:
         - name: data
           persistentVolumeClaim:

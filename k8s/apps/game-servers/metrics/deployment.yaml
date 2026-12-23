@@ -23,6 +23,9 @@ spec:
             - /etc/alloy/config.alloy
             - --storage.path=/tmp/alloy
             - --server.http.listen-addr=0.0.0.0:12345
+          envFrom:
+            - secretRef:
+                name: prometheus-write
           ports:
             - containerPort: 12345
               name: http

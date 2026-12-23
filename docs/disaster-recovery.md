@@ -48,7 +48,7 @@ The PV survives (`Retain`) and the restored PVC binds to it again.
 
 - pocket-id: log in to Grafana. If the database is corrupt, run `pocket-id import --path /app/data/pocket-id-export.zip`.
 - booklore: book count, open a book.
-- vaultwarden: log in and unlock. If `db.sqlite3` is missing or corrupt, rename `db-backup.sq3` to `db.sqlite3`.
+- vaultwarden: log in and unlock. If `db.sqlite3` is missing or corrupt, rename the newest `db_*.sqlite3` to `db.sqlite3`.
 
 ## Kopia maintenance failures
 
