@@ -17,10 +17,6 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    env:
-      SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
-      TF_VAR_sops_age_key: ${{ secrets.SOPS_AGE_KEY }}
-
     steps:
       - uses: actions/checkout@v7
 
@@ -30,15 +26,23 @@ jobs:
         run: |
           curl -fsSL https://github.com/siderolabs/talos/releases/download/v1.14.8/talosctl-linux-amd64 -o /tmp/talosctl
           curl -fsSL https://dl.k8s.io/release/v1.35.12/bin/linux/amd64/kubectl -o /tmp/kubectl
+          sha256sum -c <<EOF
+          cb13f4841d9c41763bf5e95a8a069bfac5d5e914bb99d4d0f3d53ce3b63a7ece  /tmp/talosctl
+          8f92535a14b567adbda5b48f8192105ad42f53027d9b5f9edb869451809917e6  /tmp/kubectl
+          EOF
           chmod +x /tmp/talosctl /tmp/kubectl && sudo mv /tmp/talosctl /tmp/kubectl /usr/local/bin/
 
       - name: Install sops (for backend creds only)
         run: |
-          curl -fsSL https://github.com/getsops/sops/releases/download/v3.12.2/sops-v3.12.2.linux.amd64 -o /tmp/sops
+          curl -fsSL https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.linux.amd64 -o /tmp/sops
+          echo "e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b  /tmp/sops" | sha256sum -c
           chmod +x /tmp/sops && sudo mv /tmp/sops /usr/local/bin/sops
 
       - name: Tofu apply
         working-directory: infra/${{ inputs.target }}
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+          TF_VAR_sops_age_key: ${{ secrets.SOPS_AGE_KEY }}
         run: |
           set -e
           # The S3 backend initialises before any provider, so we must read R2 creds
