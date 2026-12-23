@@ -12,13 +12,10 @@ data:
   PORT: "1411"
 
   # --- Database ---
-  DB_CONNECTION_STRING: "data/pocket-id.db"
+  DB_CONNECTION_STRING: "data"
 
   # --- Onboarding policy ---
   ALLOW_USER_SIGNUPS: "withToken"
-
-  # --- Belt-and-braces (SMTP unconfigured anyway) ---
-  EMAIL_ONE_TIME_ACCESS_AS_ADMIN_ENABLED: "false"
 
   # --- Observability ---
   LOG_LEVEL: "info"

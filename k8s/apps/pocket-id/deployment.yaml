@@ -16,9 +16,14 @@ spec:
       labels:
         app: pocket-id
     spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: pocket-id
-          image: ghcr.io/pocket-id/pocket-id:v2.19.3
+          image: ghcr.io/pocket-id/pocket-id:v3.3.0
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
@@ -34,8 +39,13 @@ spec:
             preStop:
               sleep:
                 seconds: 10
-          # Pocket-ID does not expose an HTTP /healthz endpoint as of v2.6.2.
-          # Probes use the documented CLI subcommand (matches upstream docker-compose.yml).
+          # Major upgrades migrate the database before the app reports healthy.
+          startupProbe:
+            exec:
+              command: ["/app/pocket-id", "healthcheck"]
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 120
           readinessProbe:
             exec:
               command: ["/app/pocket-id", "healthcheck"]
@@ -51,6 +61,8 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /app/data
+            - name: cache
+              mountPath: /app/cache
           resources:
             requests:
               cpu: 50m
@@ -61,3 +73,5 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: pocket-id-data
+        - name: cache
+          emptyDir: {}
