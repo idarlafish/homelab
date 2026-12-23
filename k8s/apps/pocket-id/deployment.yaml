@@ -15,6 +15,11 @@ spec:
     metadata:
       labels:
         app: pocket-id
+      annotations:
+        pre.hook.backup.velero.io/container: pocket-id
+        pre.hook.backup.velero.io/command: '["/app/pocket-id","export","--path","/app/data/pocket-id-export.zip"]'
+        pre.hook.backup.velero.io/timeout: 2m
+        pre.hook.backup.velero.io/on-error: Fail
     spec:
       securityContext:
         runAsUser: 1000

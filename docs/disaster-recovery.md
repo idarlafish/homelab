@@ -12,7 +12,7 @@ Volumes are encrypted with a key held in Tofu state. Without the state, restore 
 
 ## Backups
 
-Schedules in `k8s/apps/velero/schedules-*/` run daily at 03:00 UTC and keep 14 days. Pod annotations add database dumps for booklore and vaultwarden, and a save flush for minecraft.
+Schedules in `k8s/apps/velero/schedules-*/` run daily at 03:00 UTC and keep 14 days. Pod annotations add database dumps for booklore, pocket-id and vaultwarden, and a save flush for minecraft.
 
 - **Games:** volume data is only captured while the pod runs. Back up before stopping: `velero backup create <game>-<timestamp> --from-schedule <game> --wait`.
 - **Never add R2 lifecycle rules.** Kopia deduplicates, so old blobs are still used by new backups.
@@ -46,7 +46,7 @@ The PV survives (`Retain`) and the restored PVC binds to it again.
 
 ## Check the result
 
-- pocket-id: log in to Grafana.
+- pocket-id: log in to Grafana. If the database is corrupt, run `pocket-id import --path /app/data/pocket-id-export.zip`.
 - booklore: book count, open a book.
 - vaultwarden: log in and unlock. If `db.sqlite3` is missing or corrupt, rename `db-backup.sq3` to `db.sqlite3`.
 

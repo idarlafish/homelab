@@ -11,7 +11,7 @@ spec:
   chart:
     spec:
       chart: kube-prometheus-stack
-      version: "<97.0.0"
+      version: 96.9.4
       sourceRef:
         kind: HelmRepository
         name: prometheus-community
@@ -33,7 +33,7 @@ spec:
             cpu: 1m
             memory: 256Mi
           limits:
-            memory: 512Mi
+            memory: 768Mi
         enableRemoteWriteReceiver: true
         externalLabels:
           cluster: tools
@@ -49,6 +49,8 @@ spec:
                   storage: 10Gi
     grafana:
       defaultDashboardsEnabled: false
+      serviceMonitor:
+        enabled: false
       envFromSecret: grafana-oidc
       additionalDataSources:
         - name: Loki
@@ -102,6 +104,8 @@ spec:
           jwk_set_url: https://kubernetes.default.svc.cluster.local/openid/v1/jwks
           jwk_set_bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
           tls_client_ca: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        metrics:
+          enabled: false
         plugins:
           disable_plugins: elasticsearch
       persistence:
@@ -115,7 +119,7 @@ spec:
           cpu: 1m
           memory: 256Mi
         limits:
-          memory: 512Mi
+          memory: 640Mi
     alertmanager:
       enabled: true
       alertmanagerSpec:
@@ -141,9 +145,9 @@ spec:
       resources:
         requests:
           cpu: 1m
-          memory: 32Mi
-        limits:
           memory: 64Mi
+        limits:
+          memory: 128Mi
       rbac:
         extraRules:
           - apiGroups: [velero.io]

@@ -4,5 +4,6 @@ kind: Kustomization
 resources:
   - alertmanager-config.yaml
   - backup-alerts.yaml
+  - flux-alerts.yaml
   - pocket-id-alerts.yaml
   - telegram-credentials.yaml

@@ -36,7 +36,8 @@ spec:
             - --pass-authorization-header=true
             - --pass-access-token=false
             - --silence-ping-logging=true
-            - --scope=openid email profile
+            - --scope=openid email profile groups
+            - --allowed-group=admin
             - --code-challenge-method=S256
           envFrom:
             - secretRef:
