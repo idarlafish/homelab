@@ -33,7 +33,6 @@ spec:
             - --whitelist-domain=${HOSTNAME_PROMETHEUS}
             - --email-domain=*
             - --skip-provider-button=true
-            - --skip-auth-route=GET=^/-/healthy$
             - --pass-authorization-header=true
             - --pass-access-token=false
             - --silence-ping-logging=true

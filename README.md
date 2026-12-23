@@ -33,10 +33,11 @@ flowchart TD
         CFD --> PID[pocket-id<br/>OIDC SSO]
         CFD --> BL[booklore + MariaDB]
         CFD --> VW[vaultwarden]
-        CFD -->|"/admin"| O2V[oauth2-proxy] --> VW
+        CFD -->|"/admin only"| O2V[oauth2-proxy<br/>login via pocket-id] --> VW
         CFD --> FB[filebrowser]
         CFD --> GRF[grafana]
-        CFD --> O2P[oauth2-proxy] --> PRM[prometheus + alertmanager]
+        CFD --> O2P[oauth2-proxy<br/>login via pocket-id] --> PRM[prometheus]
+        PRM -.-> AM[alertmanager]
         CFD --> GTS[gatus]
         ALY[alloy DaemonSet] -.->|pod logs| LK[loki]
         GRF -.-> LK

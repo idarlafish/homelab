@@ -67,7 +67,7 @@ data:
 
       - name: prometheus
         group: ${GATUS_GROUP}
-        url: https://${HOSTNAME_PROMETHEUS}/-/healthy
+        url: https://${HOSTNAME_PROMETHEUS}/
         interval: 60s
         conditions:
           - "[STATUS] == 200"

@@ -27,7 +27,7 @@ module "cluster" {
     { hostname = "prometheus.${local.cloudflare_zone_name}", service = "http://oauth2-proxy-prometheus.monitoring.svc.cluster.local:4180" },
     { hostname = "status.${local.cloudflare_zone_name}", service = "http://gatus.monitoring.svc.cluster.local:8080" },
     { hostname = "files.${local.cloudflare_zone_name}", service = "http://filebrowser.files.svc.cluster.local:80" },
-    { hostname = "vault.${local.cloudflare_zone_name}", path = "^/admin", service = "http://oauth2-proxy-vaultwarden.vault.svc.cluster.local:4180" },
+    { hostname = "vault.${local.cloudflare_zone_name}", path = "(?i)^[^a-z0-9]*admin", service = "http://oauth2-proxy-vaultwarden.vault.svc.cluster.local:4180" },
     { hostname = "vault.${local.cloudflare_zone_name}", service = "http://vaultwarden.vault.svc.cluster.local:80" },
   ]
 
