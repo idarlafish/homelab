@@ -23,6 +23,11 @@ spec:
       wait: true
       dependsOn:
         - name: monitoring-stack
+    - name: heartbeat
+      path: ./k8s/apps/monitoring/heartbeat
+      wait: true
+      dependsOn:
+        - name: monitoring-stack
     - name: prometheus-auth
       path: ./k8s/apps/monitoring/prometheus-auth
       wait: true

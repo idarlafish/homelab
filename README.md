@@ -89,7 +89,7 @@ flowchart TD
 | **vaultwarden** | password manager; SSO via Pocket ID; `/admin` gated by oauth2-proxy | ![](https://status.la.fish/api/v1/endpoints/homelab_vault/uptimes/7d/badge.svg) |
 | **grafana** | dashboards (kube-prometheus-stack) | ![](https://status.la.fish/api/v1/endpoints/homelab_grafana/uptimes/7d/badge.svg) |
 | **prometheus** | metrics; fronted by oauth2-proxy | ![](https://status.la.fish/api/v1/endpoints/homelab_prometheus/uptimes/7d/badge.svg) |
-| **alertmanager** | alert routing to Telegram | |
+| **alertmanager** | alert routing to Telegram; pings healthchecks.io, which alerts when the pings stop | |
 | **loki** + **alloy** | centralized log aggregation; Alloy DaemonSet ships pod logs to Loki, Grafana queries via the Loki datasource | |
 | **gatus** | public status page at `status.la.fish` | |
 | **filebrowser** | NFS bridge over booklore's PVC (rclone serve nfs + csi-driver-nfs) | |

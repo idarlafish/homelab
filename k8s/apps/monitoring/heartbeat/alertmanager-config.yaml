@@ -1,0 +1,24 @@
+---
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: heartbeat
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  route:
+    receiver: healthchecks
+    matchers:
+      - name: alertname
+        value: Watchdog
+    groupWait: 0s
+    groupInterval: 1m
+    repeatInterval: 4m
+  receivers:
+    - name: healthchecks
+      webhookConfigs:
+        - urlSecret:
+            name: healthchecks
+            key: ping_url
+          sendResolved: false
