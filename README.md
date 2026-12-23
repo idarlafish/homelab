@@ -11,9 +11,9 @@ _Personal Kubernetes homelab on Hetzner. GitOps-managed._
 
 </div>
 
-> **Tools cluster** ~€15/mo Hetzner cax21 + volumes
+> **Tools cluster** ~€13/mo Hetzner cax21 + volumes
 
-> **Games cluster** ~€0 idle; ~€15/mo cx43 when playing
+> **Games cluster** ~€1/mo idle (world volume); ~€15/mo more for cx43 when playing
 
 ## Architecture
 
@@ -96,7 +96,7 @@ flowchart TD
 | **filebrowser** | NFS bridge over booklore's PVC (rclone serve nfs + csi-driver-nfs) | |
 | **velero** + node-agent | daily Kopia backups to R2 | |
 | **cloudflared** | Cloudflare Tunnel | |
-| **wg-easy** | VPN admin (parked at `replicas: 0`) | |
+| **xray-reality** | VPN, directly on the node's port 443 | |
 
 </details>
 

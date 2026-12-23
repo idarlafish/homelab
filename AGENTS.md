@@ -6,10 +6,10 @@ Operational rules and gotchas for this monorepo. See [README.md](README.md) for 
 
 - **Use `tofu`** (OpenTofu), not `terraform`. tools + tools-staging share `infra/modules/tools-cluster/`. game-servers calls `hcloud-k8s/kubernetes/hcloud` directly. All three clusters run Talos. `infra/r2/` is a separate root for account-scoped R2 buckets (durable, isolated state). `infra/game-volumes/` is a separate root for game worlds, so destroying game-servers keeps them: see [docs/game-volumes.md](docs/game-volumes.md).
 - **all clusters are Talos** — no SSH at the host level (use `talosctl` against `infra/<env>/talosconfig` for OS-level work). Kubeconfigs are written to `infra/<env>/kubeconfig`. `kubectl exec` into pods is fine for runtime debugging.
-- **No Traefik / no Ingress on tools** — Cloudflare Tunnel is the only ingress. New services on tools cluster need a Tunnel route in `infra/<env>/main.tf`, not an Ingress.
+- **No Traefik / no Ingress on tools** — everything goes through Cloudflare Tunnel, except xray on node port 443. New services on tools cluster need a Tunnel route in `infra/<env>/main.tf`, not an Ingress.
 - **All Hetzner-running clusters are Flux-managed.** Manifests in git are the source of truth. Edit manifest → commit → push → Flux reconciles within 10 min. Never `kubectl scale` / `kubectl edit` Flux-managed resources — they're reverted at the next reconcile.
-- **No new `kubectl create secret`.** SOPS-encrypted secrets live with their app under `k8s/apps/.../<name>-secret.yaml`; cluster-shared secrets under `k8s/infrastructure/<cluster>/`. To rotate: `sops <path>`. To create new: see [docs/sops.md](docs/sops.md).
-- **PodSecurity baseline is enforced cluster-wide** on Talos. Namespaces hosting privileged workloads (`monitoring` for node-exporter, `vpn` for wg-easy NET_ADMIN) carry `pod-security.kubernetes.io/enforce: privileged` labels.
+- **No new `kubectl create secret`.** SOPS-encrypted secrets live with their app under `k8s/apps/.../<name>-secret.yaml`. To rotate: `sops <path>`. To create new: see [docs/sops.md](docs/sops.md).
+- **PodSecurity baseline is enforced cluster-wide** on Talos. Namespaces hosting privileged workloads (`monitoring` for node-exporter, `vpn` for xray) carry `pod-security.kubernetes.io/enforce: privileged` labels.
 - **Commits:** never add `Co-Authored-By`.
 
 ## Environment
@@ -35,13 +35,9 @@ Operational rules and gotchas for this monorepo. See [README.md](README.md) for 
 
 Targeting the wrong address is not an error — `tofu plan` reports "No changes" and exits 0, so phase 1 appears to succeed while creating nothing.
 
-**Destroying a Talos cluster** requires several `tofu state rm` steps before `tofu destroy`: the lifecycle-protected `talos_machine_secrets`, the K8s/Helm/Talos-API resources that would hang on a dying API, and a Cloudflare Tunnel retry for the connection-active race. Full procedure: [docs/cluster-destroy.md](docs/cluster-destroy.md).
+**Destroying a Talos cluster** needs extra steps: [docs/cluster-destroy.md](docs/cluster-destroy.md).
 
 Terraform state lives in Cloudflare R2 bucket `fabler`.
-
-## SOPS
-
-`k8s/.sops.yaml` defines the age recipient and `encrypted_regex` shared between both clusters. The matching private key lives in the `sops-age` Secret in each cluster's `flux-system` namespace. Use sops ≥ 3.12. See [docs/sops.md](docs/sops.md) for encrypt/decrypt setup and gotchas.
 
 ## Quick reference
 

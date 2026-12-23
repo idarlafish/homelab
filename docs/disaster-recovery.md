@@ -1,119 +1,63 @@
 # Disaster recovery
 
-Velero handles application/data backups; Talos etcd snapshots and Tofu handle cluster control plane. Recovery scenarios in increasing order of severity.
+| Layer | Tool | Restore with |
+|---|---|---|
+| Cluster and volumes | Tofu (`infra/<cluster>/`) | `tofu apply` |
+| Manifests | Flux, from git | automatic |
+| App data | Velero → R2, prefix `velero/` | `velero restore create` |
 
-## Layers
+Not backed up: etcd (`kube-system/talos-backup` is suspended), Talos machine secrets (only in Tofu state), the monitoring volume (14 days of metrics and logs), and R2 itself.
 
-| Layer | Tool | Source of truth | Restore vector |
-|---|---|---|---|
-| Cluster control plane (etcd) | `talos-backup` CronJob | `kube-system/talos-backup` | `talosctl etcd recover` |
-| Workload manifests + state | Velero | `velero/` namespace, schedules in `k8s/apps/velero/schedules-tools/` (booklore, pocket-id, vaultwarden) and `schedules-game-servers/` (9 games) | `velero restore create` |
-| Cluster config / infra | Tofu | `infra/tools/`, `infra/tools-staging/` | `tofu apply` |
-| Backup data store | R2 (Cloudflare) | bucket `<cluster>-backups` prefix `velero/` | independent of cluster |
+Volumes are encrypted with a key held in Tofu state. Without the state, restore from Velero.
 
-## Routine: schedules + retention
+## Backups
 
-Per-app Velero Schedules at `k8s/apps/velero/schedules-tools/{booklore,pocket-id,vaultwarden}.yaml` (tools cluster) and `schedules-game-servers/{minecraft,valheim,...}.yaml` (game-servers cluster) run daily 03:00 UTC with 336h (14d) retention. Each Schedule:
-- Captures every namespaced resource in the included namespace
-- Runs pre-hooks for app-consistent dumps where applicable (booklore: `mariadb-dump`; vaultwarden: `sqlite3 .backup` from a sidecar container using SQLite Online Backup API; minecraft: RCON `save-off` + `save-all flush`; pocket-id + most games: file-system backup, SQLite WAL or volume snapshot suffices)
-- File-system backs the PVC content via Kopia → R2
+Schedules in `k8s/apps/velero/schedules-*/` run daily at 03:00 UTC and keep 14 days. Pod annotations add database dumps for booklore and vaultwarden, and a save flush for minecraft.
 
-Retention is the Schedule `ttl` only — the R2 buckets carry no lifecycle rules. Age-based expiry on `velero/kopia/` would delete deduplicated blobs that current backups still reference.
+- **Games:** volume data is only captured while the pod runs. Back up before stopping: `velero backup create <game>-<timestamp> --from-schedule <game> --wait`.
+- **Never add R2 lifecycle rules.** Kopia deduplicates, so old blobs are still used by new backups.
 
-## Kopia repo maintenance failures
+## Test a backup
 
-Velero pins every Kopia snapshot with `velero-pin`, so Kopia retention never removes them — Velero alone deletes them when a Backup expires. Two failures follow from that:
+Does not touch the live namespace. Cannot restore volumes, because static PVs are bound by name.
 
-**Backups stuck in `Deleting`, DeleteBackupRequest `Processed` with `BLOB not found`.** A stale Kopia cache in the long-lived velero pod (`scratch` emptyDir); the referenced `q` blob ID changes between retries while a fresh client reads the same manifests fine. The cache goes stale within ~2 days, so a restart is only a reprieve; the `velero-cache-reset` CronJob (`k8s/apps/velero/cache-reset-cronjob.yaml`) deletes the server pod daily at 02:50 UTC, ahead of the 03:00 schedule window. Velero drains any backlog itself on restart. Alert: `VeleroBackupDeletionFailing`.
-
-**One `<ns>-r2-kopia-maintain-job` failing per ~24h while hourly runs pass in 9s.** Kopia `auto` mode runs quick maintenance hourly and full maintenance every 24h; only full runs snapshot GC, which must resolve every pinned snapshot root. An orphan that lost its root content aborts it permanently — the Backup CR is gone, so nothing in Velero will ever clean it up. Waiting does not help.
-
-Repair with a `kopia/kopia` pod in the velero namespace, mounting `velero-credentials` (key `cloud`) and `velero-repo-credentials` (key `repository-password`, as `KOPIA_PASSWORD`), connected to `s3://tools-backups` prefix `velero/kopia/<ns>/`:
-- `kopia snapshot verify --verify-files-percent=0` finds broken roots (read-only).
-- Orphans = repo manifest IDs minus every live PodVolumeBackup `.status.snapshotID` for that namespace. Abort if any live ID is missing from the repo or present in the delete list.
-- Delete with `kopia snapshot delete <ids> --delete`. `kopia manifest delete` is gated behind `--advanced-commands`.
-- Do not run `kopia maintenance` from the CLI — Velero embeds a `project-velero/kopia` fork; leave index and blob work to its hourly job.
-
-Connect one repo per pod: several repos in one container leaks state and only the first succeeds.
-
-**Game-server caveat:** Velero file-system backup only captures volume data when the pod is running. Game StatefulSets default to `replicas: 0`; the daily schedule fires but only captures K8s manifests. Run `velero backup create <game>-<timestamp> --from-schedule <game> --wait` manually before scaling down a game session to capture save state.
-
-Inspect from CLI:
-```
-KUBECONFIG=infra/<cluster>/kubeconfig velero backup get
-KUBECONFIG=infra/<cluster>/kubeconfig velero schedule get
-```
-
-## Recovery — single namespace, alternate destination (drill-safe)
-
-Restores configmaps/secrets/etc. to a new namespace without touching the live one. Validates backup integrity. Cannot restore PVs because of the static-PV `volumeName` binding.
-
-```
-velero restore create drill-$(date +%s) \
-  --from-backup <backup-name> \
-  --namespace-mappings <ns>:<ns>-restore \
-  --include-resources configmaps,secrets \
-  --wait
-
-kubectl -n <ns>-restore get all
+```sh
+velero restore create drill-$(date +%s) --from-backup <backup> \
+  --namespace-mappings <ns>:<ns>-restore --include-resources configmaps,secrets --wait
 kubectl delete ns <ns>-restore
 ```
 
-## Recovery — full namespace, in-place (true DR drill or real incident)
+## Restore one app
 
-Replaces the live namespace with the backup. Workload offline for the duration.
-
-```
-flux suspend kustomization booklore   # or whichever owns the namespace (vault, pocket-id, etc.)
+```sh
+flux suspend kustomization <app>
 kubectl delete ns <ns>
-velero restore create incident-$(date +%s) \
-  --from-backup <backup-name> \
-  --wait
-flux resume kustomization booklore
+velero restore create incident-$(date +%s) --from-backup <backup> --wait
+flux resume kustomization <app>
 ```
 
-The static PV (`pv-<app>-<role>`) survives the namespace delete (reclaim policy `Retain`); the restored PVC re-binds to it via `volumeName`. Flux resume reapplies any drift.
+The PV survives (`Retain`) and the restored PVC binds to it again.
 
-## Recovery — full cluster gone
+## Rebuild the cluster
 
-Cluster destroyed (region failure, accidental Tofu destroy, etc.). Velero state is in R2, independent of cluster.
+1. Two-phase apply: see [AGENTS.md](../AGENTS.md#environment).
+2. Wait for Flux: `flux get kustomizations -A`.
+3. Restore `booklore`, `pocket-id` and `vaultwarden` from their latest backups.
 
-```
-# 1. Rebuild infra
-cd infra/<cluster>
-source ../../.env
-tofu apply -target='module.cluster.module.talos'   # phase 1 (tools/tools-staging)
-# game-servers calls the module directly: -target='module.talos'
-tofu apply                                          # phase 2
+## Check the result
 
-# 2. Wait for Flux bootstrap to apply Velero from git (~5 min)
-KUBECONFIG=$PWD/kubeconfig flux get kustomizations -A
+- pocket-id: log in to Grafana.
+- booklore: book count, open a book.
+- vaultwarden: log in and unlock. If `db.sqlite3` is missing or corrupt, rename `db-backup.sq3` to `db.sqlite3`.
 
-# 3. Restore each namespace from the latest backup
-velero backup get   # find the most recent booklore/pocket-id/vaultwarden backups
-velero restore create booklore-recover   --from-backup <name> --wait
-velero restore create pocket-id-recover  --from-backup <name> --wait
-velero restore create vaultwarden-recover --from-backup <name> --wait
-```
+## Kopia maintenance failures
 
-## Sanity checks
+**Backups stuck in `Deleting` with `BLOB not found`** (alert `VeleroBackupDeletionFailing`): stale cache in the velero pod. The `velero-cache-reset` CronJob clears it daily at 02:50 UTC.
 
-After restore, before declaring success:
+**One `<ns>-r2-kopia-maintain-job` fails every ~24h while hourly runs pass:** a snapshot whose Backup is gone lost its root, and its `velero-pin` blocks garbage collection. It never heals by itself. Use a `kopia/kopia` pod in the velero namespace with `velero-credentials` (key `cloud`) and `velero-repo-credentials` (`repository-password` as `KOPIA_PASSWORD`), connected to `s3://tools-backups` prefix `velero/kopia/<ns>/`, one repo per pod:
 
-- `kubectl -n <ns> get pods` — all Running 1/1
-- For booklore: book count + library accessible
-- For pocket-id: log in via OIDC from a dependent app (e.g., Grafana)
-- For vaultwarden: log in via SSO, unlock vault with master password, spot-check item count + decryptability of one entry. **NOTE:** the restored backup contains `db-backup.sq3` (SQLite snapshot) — on first start, Vaultwarden uses `db.sqlite3` directly, so the restore process should rename `db-backup.sq3` → `db.sqlite3` if `db.sqlite3` is missing/corrupted.
+1. `kopia snapshot verify --verify-files-percent=0` finds broken roots.
+2. Orphans are repo manifest IDs minus every live PodVolumeBackup `.status.snapshotID` of that namespace. Abort if a live ID is missing from the repo or in the delete list.
+3. `kopia snapshot delete <ids> --delete`.
 
-## What Velero does NOT cover
-
-- **Talos machine config** — back up via `talosctl gen secrets` periodically; store offline
-- **etcd state** — covered by `kube-system/talos-backup` hourly CronJob
-- **R2 itself** — single point of failure for backups. Cross-account replication or local clone is a separate concern
-- **External service state** — Cloudflare DNS records, pocket-id user accounts inside the IdP (the *data* is captured via PVC; rebuilding the IdP is part of pocket-id namespace restore)
-- **Monitoring volume** (Prometheus, Loki, Grafana, Gatus) — intentionally unscheduled; metrics and logs are 14d-transient. It is a Tofu-owned volume, so it survives a node rebuild unless destroyed with the cluster.
-
-## Related
-
-- Tofu apply order on fresh state: see `CLAUDE.md` ("First-time apply").
-- SOPS rotation: `docs/sops.md`.
+Never run `kopia maintenance` by hand: Velero embeds a fork.

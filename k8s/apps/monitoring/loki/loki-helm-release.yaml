@@ -14,7 +14,6 @@ spec:
         kind: HelmRepository
         name: grafana-community
         namespace: flux-system
-  # The chart cannot set a subPath on its data volume.
   postRenderers:
     - kustomize:
         patches:
@@ -41,7 +40,7 @@ spec:
     loki:
       auth_enabled: false
       podSecurityContext:
-        fsGroup: 2000 # same as Prometheus: the volume is shared
+        fsGroup: 2000
       commonConfig:
         replication_factor: 1
       schemaConfig:

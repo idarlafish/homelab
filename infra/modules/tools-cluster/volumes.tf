@@ -34,7 +34,6 @@ resource "kubernetes_persistent_volume_v1" "booklore_books" {
   }
 }
 
-# Shared by Prometheus, Loki, Grafana and Gatus, each in its own subPath.
 resource "hcloud_volume" "monitoring_data" {
   name     = "${var.name}-monitoring-data"
   size     = 10

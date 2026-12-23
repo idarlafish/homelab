@@ -25,7 +25,7 @@ spec:
     prometheus:
       prometheusSpec:
         retention: 14d
-        retentionSize: 7GB # the volume is shared
+        retentionSize: 7GB
         resources:
           requests:
             cpu: 1m
@@ -105,7 +105,7 @@ spec:
         existingClaim: data-prometheus-kube-prometheus-stack-prometheus-0
         subPath: grafana
       securityContext:
-        fsGroup: 2000 # same as Prometheus: the volume is shared
+        fsGroup: 2000
       resources:
         requests:
           cpu: 1m

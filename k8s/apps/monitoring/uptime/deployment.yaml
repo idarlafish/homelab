@@ -21,7 +21,7 @@ spec:
         checksum/config: 919bb879e024e88f777ade9648832057aabb3a790da8fb00e5ca08442516128b
     spec:
       securityContext:
-        fsGroup: 2000 # same as Prometheus: the volume is shared
+        fsGroup: 2000
       containers:
         - name: gatus
           image: ghcr.io/twin/gatus:v5.35.0
