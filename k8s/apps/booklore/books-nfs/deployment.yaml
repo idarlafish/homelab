@@ -33,6 +33,9 @@ spec:
             - --addr=:2049
             - --vfs-cache-mode=full
             - --cache-dir=/cache
+            # Persisted so client mounts survive a restart.
+            - --nfs-cache-type=disk
+            - --nfs-cache-dir=/handles
           ports:
             - name: nfs
               containerPort: 2049
@@ -47,6 +50,9 @@ spec:
             - name: books
               mountPath: /srv/books
               subPath: books
+            - name: books
+              mountPath: /handles
+              subPath: nfs-handles
             - name: cache
               mountPath: /cache
           resources:
