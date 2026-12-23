@@ -91,6 +91,7 @@ spec:
         namespace: flux-system
       spec:
         interval: 10m
+        retryInterval: 1m
         sourceRef:
           kind: GitRepository
           name: flux-system

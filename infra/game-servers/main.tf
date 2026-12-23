@@ -1,6 +1,6 @@
 module "talos" {
   source  = "hcloud-k8s/kubernetes/hcloud"
-  version = "4.0.0"
+  version = "6.6.0"
 
   hcloud_token = data.sops_file.secrets.data["hcloud_token"]
   cluster_name = "game-servers"
@@ -43,7 +43,6 @@ module "talos" {
 
   cluster_delete_protection      = false
   cert_manager_enabled           = false
-  ingress_nginx_enabled          = false
   longhorn_enabled               = false
   kube_api_load_balancer_enabled = false
 
@@ -83,7 +82,7 @@ module "talos" {
 
 module "flux_bootstrap" {
   source  = "controlplaneio-fluxcd/flux-operator-bootstrap/kubernetes"
-  version = "0.5.0"
+  version = "0.11.0"
 
   revision = var.bootstrap_revision
 

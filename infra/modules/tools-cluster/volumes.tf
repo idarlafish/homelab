@@ -32,6 +32,7 @@ resource "kubernetes_persistent_volume_v1" "booklore_books" {
       name      = "booklore-books"
     }
   }
+  depends_on = [module.talos]
 }
 
 resource "hcloud_volume" "monitoring_data" {
@@ -67,4 +68,5 @@ resource "kubernetes_persistent_volume_v1" "monitoring_data" {
       name      = "data-prometheus-kube-prometheus-stack-prometheus-0"
     }
   }
+  depends_on = [module.talos]
 }

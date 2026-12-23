@@ -25,15 +25,7 @@ Operational rules and gotchas for this monorepo. See [README.md](README.md) for 
 
 **Tools clusters need `packer`, `talosctl`, `jq` locally** (Talos module dependencies). On macOS: `brew install packer siderolabs/tap/talosctl jq`.
 
-**First-time apply** on a fresh state file requires two phases (the kubernetes/helm providers can't configure against a non-existent cluster):
-1. `tofu apply -target=<talos-module>` — provisions Talos
-2. `tofu apply` — everything else
-
-`<talos-module>` differs per environment, because game-servers calls the upstream module directly while the tools clusters wrap it in `infra/modules/tools-cluster`:
-- `infra/tools`, `infra/tools-staging` → `module.cluster.module.talos`
-- `infra/game-servers` → `module.talos`
-
-Targeting the wrong address is not an error — `tofu plan` reports "No changes" and exits 0, so phase 1 appears to succeed while creating nothing.
+**First-time apply** on a fresh state file is a single `tofu apply` for the tools clusters. game-servers is untested in one go; if it fails, run `tofu apply -target=module.talos` first.
 
 **Destroying a Talos cluster** needs extra steps: [docs/cluster-destroy.md](docs/cluster-destroy.md).
 

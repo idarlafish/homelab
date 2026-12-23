@@ -40,7 +40,7 @@ The PV survives (`Retain`) and the restored PVC binds to it again.
 
 ## Rebuild the cluster
 
-1. Two-phase apply: see [AGENTS.md](../AGENTS.md#environment).
+1. `tofu apply`: see [AGENTS.md](../AGENTS.md#environment).
 2. Wait for Flux: `flux get kustomizations -A`.
 3. Restore `booklore`, `pocket-id` and `vaultwarden` from their latest backups.
 

@@ -31,6 +31,7 @@ resource "kubernetes_persistent_volume_v1" "pocket_id_data" {
       name      = "pocket-id-data"
     }
   }
+  depends_on = [module.cluster]
 }
 
 resource "hcloud_volume" "vaultwarden_data" {
@@ -66,4 +67,5 @@ resource "kubernetes_persistent_volume_v1" "vaultwarden_data" {
       name      = "vaultwarden-data"
     }
   }
+  depends_on = [module.cluster]
 }

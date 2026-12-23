@@ -28,8 +28,8 @@ jobs:
 
       - name: Install talosctl and kubectl
         run: |
-          curl -fsSL https://github.com/siderolabs/talos/releases/download/v1.12.7/talosctl-linux-amd64 -o /tmp/talosctl
-          curl -fsSL https://dl.k8s.io/release/v1.33.4/bin/linux/amd64/kubectl -o /tmp/kubectl
+          curl -fsSL https://github.com/siderolabs/talos/releases/download/v1.14.8/talosctl-linux-amd64 -o /tmp/talosctl
+          curl -fsSL https://dl.k8s.io/release/v1.35.12/bin/linux/amd64/kubectl -o /tmp/kubectl
           chmod +x /tmp/talosctl /tmp/kubectl && sudo mv /tmp/talosctl /tmp/kubectl /usr/local/bin/
 
       - name: Install sops (for backend creds only)

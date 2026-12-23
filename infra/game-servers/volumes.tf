@@ -28,4 +28,5 @@ resource "kubernetes_persistent_volume_v1" "game" {
       name      = each.value.labels.claim
     }
   }
+  depends_on = [module.talos]
 }

@@ -1,15 +1,12 @@
 ---
 apiVersion: apps/v1
-kind: Deployment
+kind: DaemonSet
 metadata:
   name: books-nfs
   namespace: booklore
   labels:
     app: books-nfs
 spec:
-  replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: books-nfs
@@ -18,6 +15,8 @@ spec:
       labels:
         app: books-nfs
     spec:
+      # DaemonSet + critical: outlives its clients on drain and shutdown, so they can unmount.
+      priorityClassName: system-cluster-critical
       # Run as root so we can read/write the books PVC, which is owned by root
       # (booklore writes as UID 0).
       securityContext:

@@ -26,4 +26,4 @@ tofu -chdir=infra/$ENV state list | wc -l
 rm -f infra/$ENV/{kubeconfig,talosconfig}{,.bak}
 ```
 
-To recreate it, use the two-phase apply in [AGENTS.md](../AGENTS.md#environment).
+To recreate it, run `tofu apply` (see [AGENTS.md](../AGENTS.md#environment)).

@@ -89,6 +89,7 @@ spec:
         namespace: flux-system
       spec:
         interval: 10m
+        retryInterval: 1m
         suspend: << get inputs "suspend" | default false >>
         sourceRef:
           kind: GitRepository
