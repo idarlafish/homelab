@@ -19,6 +19,11 @@ resource "kubernetes_persistent_volume_v1" "pocket_id_data" {
         driver        = "csi.hetzner.cloud"
         volume_handle = hcloud_volume.pocket_id_data.id
         fs_type       = "ext4"
+        # The storage class alone does not encrypt a static PV.
+        node_publish_secret_ref {
+          name      = "hcloud-csi-secret"
+          namespace = "kube-system"
+        }
       }
     }
 
@@ -50,6 +55,10 @@ resource "kubernetes_persistent_volume_v1" "vaultwarden_data" {
         driver        = "csi.hetzner.cloud"
         volume_handle = hcloud_volume.vaultwarden_data.id
         fs_type       = "ext4"
+        node_publish_secret_ref {
+          name      = "hcloud-csi-secret"
+          namespace = "kube-system"
+        }
       }
     }
 
