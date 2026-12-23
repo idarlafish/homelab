@@ -18,7 +18,7 @@ provider "registry.opentofu.org/carlpett/sops" {
 
 provider "registry.opentofu.org/cloudflare/cloudflare" {
   version     = "5.30.0"
-  constraints = ">= 5.0.0"
+  constraints = "~> 5.0"
   hashes = [
     "h1:NxMn7OFjTtzHfywm9ApG7ihXGUWTvHyYUlE7TfSDHbs=",
     "h1:QoLyxQOiprZ4GNtzcQ8uIQBH7KqGZh/qBuHZ4ZmJcPg=",
@@ -35,6 +35,7 @@ provider "registry.opentofu.org/cloudflare/cloudflare" {
     "zh:b746bc5455cff876a5609ddfa79cb55c79fa2532fa7c3b073b7df1146716946e",
     "zh:e6396e475cb58c23f1069328251c73435cc61af3d592201024eb66bc54831e88",
     "zh:eb54bc62f198588d0b03c671395e03fdc6500b706b9b9f25b5a535e9c6c65941",
+    "zh:f809ab383cca0a5f83072981c64208cbd7fa67e986a86ee02dd2c82333221e32",
     "zh:fbefd69e28768521d01ced3924f81fb86cfe8179375ab068bf5104ffc304d435",
   ]
 }

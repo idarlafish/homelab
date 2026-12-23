@@ -44,10 +44,19 @@
       automerge: false,
     },
     {
-      description: "MariaDB minors can leave the LTS line",
+      description: "MariaDB: LTS releases only (x.3)",
       matchPackageNames: ["mariadb"],
-      matchUpdateTypes: ["minor"],
-      automerge: false,
+      allowedVersions: "/^\\d+\\.3\\./",
+    },
+    {
+      description: "Plugin 1.14 belongs to Velero 1.18; raise both together",
+      matchPackageNames: ["velero/velero-plugin-for-aws"],
+      allowedVersions: "<1.15",
+    },
+    {
+      description: "Keep version ranges, update the lock file",
+      matchManagers: ["terraform"],
+      rangeStrategy: "update-lockfile",
     },
     {
       description: "OpenTofu needs an apply",

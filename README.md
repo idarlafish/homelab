@@ -91,7 +91,6 @@ flowchart TD
 | **prometheus** | metrics; fronted by oauth2-proxy | ![](https://status.la.fish/api/v1/endpoints/homelab_prometheus/uptimes/7d/badge.svg) |
 | **alertmanager** | alert routing to Telegram | |
 | **loki** + **alloy** | centralized log aggregation; Alloy DaemonSet ships pod logs to Loki, Grafana queries via the Loki datasource | |
-| **blackbox-exporter** | synthetic probes | |
 | **gatus** | public status page at `status.la.fish` | |
 | **filebrowser** | NFS bridge over booklore's PVC (rclone serve nfs + csi-driver-nfs) | |
 | **velero** + node-agent | daily Kopia backups to R2 | |

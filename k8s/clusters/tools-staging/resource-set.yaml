@@ -23,11 +23,6 @@ spec:
       wait: true
       dependsOn:
         - name: monitoring-stack
-    - name: probes
-      path: ./k8s/apps/monitoring/probes
-      wait: true
-      dependsOn:
-        - name: monitoring-stack
     - name: prometheus-auth
       path: ./k8s/apps/monitoring/prometheus-auth
       wait: true

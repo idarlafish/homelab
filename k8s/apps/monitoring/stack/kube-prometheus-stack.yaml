@@ -72,6 +72,8 @@ spec:
           oauth_allow_insecure_email_lookup: true
           disable_login_form: true
           oauth_auto_login: false
+        auth.basic:
+          enabled: false
         auth.generic_oauth:
           enabled: true
           name: Pocket-ID
