@@ -32,6 +32,8 @@ spec:
             secretKeyRef:
               name: booklore-db
               key: mysql-root-password
+        - name: MARIADB_AUTO_UPGRADE
+          value: "1"
         - name: MYSQL_DATABASE
           value: booklore
         - name: MYSQL_USER
