@@ -118,6 +118,7 @@ flowchart TD
 Every push runs `.github/workflows/validate.yaml`:
 
 - **kustomize build** + **kubeconform** — schema check on rendered manifests
+- **flate** — renders every cluster, Helm charts included
 - **conftest** with five Rego policies in `policy/`
 - **tofu fmt -check** + **tofu validate** per infra root
 - **renovate-config-validator** for `renovate.json5`

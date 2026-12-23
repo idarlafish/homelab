@@ -45,6 +45,30 @@ jobs:
             k8s/clusters/tools-staging/resource-set.yaml
             k8s/apps/
 
+  charts:
+    name: Render charts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: home-operations/flate/action@v0.8.2
+        with:
+          base: ""
+      - name: flate test
+        run: |
+          cat > "$RUNNER_TEMP/vars.yaml" <<EOF
+          apiVersion: v1
+          kind: ConfigMap
+          metadata:
+            name: cluster-vars
+            namespace: flux-system
+          data:
+            POD_CIDR: 10.0.128.0/17
+            S3_ENDPOINT_URL: https://example.com
+          EOF
+          for cluster in k8s/clusters/*/; do
+            flate test -p "$cluster" --supply "$RUNNER_TEMP/vars.yaml" --kube-version 1.35.12
+          done
+
   secrets-scan:
     name: Secrets scan
     runs-on: ubuntu-latest
