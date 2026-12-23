@@ -21,6 +21,24 @@ terraform {
     skip_requesting_account_id  = true
     skip_s3_checksum            = true
     use_path_style              = true
+    use_lockfile                = true
+  }
+
+  encryption {
+    key_provider "pbkdf2" "age" {
+      passphrase = var.sops_age_key
+    }
+    method "aes_gcm" "age" {
+      keys = key_provider.pbkdf2.age
+    }
+    state {
+      method   = method.aes_gcm.age
+      enforced = true
+    }
+    plan {
+      method   = method.aes_gcm.age
+      enforced = true
+    }
   }
 }
 

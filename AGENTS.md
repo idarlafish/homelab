@@ -29,7 +29,7 @@ Operational rules and gotchas for this monorepo. See [README.md](README.md) for 
 
 **Destroying a Talos cluster** needs extra steps: [docs/cluster-destroy.md](docs/cluster-destroy.md).
 
-Terraform state lives in Cloudflare R2 bucket `fabler`.
+Tofu state lives in Cloudflare R2 bucket `fabler`, encrypted with the SOPS age key. Before rotating that key, add the old one as an `encryption` fallback in every root.
 
 ## Quick reference
 
