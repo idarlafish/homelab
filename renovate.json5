@@ -7,7 +7,6 @@
     ":semanticCommitTypeAll(chore)",
   ],
 
-  schedule: ["at any time"],
   timezone: "Europe/Riga",
 
   // No cap: unmerged PRs would block every other update, security fixes included.
@@ -28,6 +27,11 @@
   // Flux manager: HelmRelease.spec.chart.spec.version, HelmRepository, GitRepository.
   flux: {
     managerFilePatterns: ["/^k8s/.*\\.ya?ml$/"],
+  },
+
+  // Keep version ranges, update the lock file.
+  terraform: {
+    rangeStrategy: "update-lockfile",
   },
 
   packageRules: [
@@ -54,11 +58,6 @@
       allowedVersions: "<1.15",
     },
     {
-      description: "Keep version ranges, update the lock file",
-      matchManagers: ["terraform"],
-      rangeStrategy: "update-lockfile",
-    },
-    {
       description: "OpenTofu needs an apply",
       matchManagers: ["terraform"],
       matchUpdateTypes: ["patch", "minor"],
@@ -75,22 +74,6 @@
       description: "Private images Renovate cannot read",
       matchPackageNames: ["registry.funcom.com/**", "ghcr.io/idarlafish/soulmask-server"],
       enabled: false,
-    },
-    {
-      description: "Major version bumps: labelled, never auto-merged, manual review",
-      matchUpdateTypes: ["major"],
-      labels: ["major-update"],
-      automerge: false,
-    },
-    {
-      description: "Group kube-prometheus-stack components (chart + subcharts)",
-      matchPackageNames: ["**/kube-prometheus-stack"],
-      groupName: "kube-prometheus-stack",
-    },
-    {
-      description: "Group flux controllers — they want to roll together",
-      matchPackageNames: ["ghcr.io/fluxcd/**"],
-      groupName: "fluxcd",
     },
     {
       description: "necesse-server tags releases as 1-3-3, not 1.3.3",
