@@ -26,6 +26,7 @@ jobs:
           - infra/tools
           - infra/tools-staging
           - infra/game-servers
+          - infra/game-volumes
           - infra/r2
     steps:
       - uses: actions/checkout@v6

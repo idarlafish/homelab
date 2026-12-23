@@ -27,6 +27,9 @@ in-cluster registry, applies their CRDs and renders their world template through
 
 ## Start and stop — this is the cost control
 
+Dune is currently suspended, so new clusters do not deploy it. Enable it first:
+[docs/game-volumes.md](../../../../docs/game-volumes.md).
+
 The world is created **stopped**. It is the only game here that cannot idle for free: the
 node must be >= 24 GB to hold it.
 

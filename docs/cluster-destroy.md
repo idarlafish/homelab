@@ -74,6 +74,8 @@ What's deliberately **not** matched (these get destroyed normally via their prov
 
 ## 3. Destroy
 
+> **On the tools clusters this deletes every Tofu-owned `hcloud_volume` too**; `Retain` on the PV does not protect against it. Game worlds are safe: they live in `infra/game-volumes` ([game-volumes.md](game-volumes.md)).
+
 ```sh
 tofu -chdir=infra/$ENV destroy
 ```

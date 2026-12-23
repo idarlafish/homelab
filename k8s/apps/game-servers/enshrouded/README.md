@@ -7,8 +7,8 @@ Self-hosted [Enshrouded](https://enshrouded.zendesk.com/) dedicated server, 4 sl
 | Image | `mornedhels/enshrouded-server`, `1.8.0-proton` pinned by digest ([docs](https://github.com/mornedhels/enshrouded-server)) |
 | Connect | `<node ip>:30637` (UDP) |
 | Namespace | `enshrouded` |
-| Volume | `game-servers-enshrouded-data`, Tofu-owned, `Retain` |
-| Backup | Velero `enshrouded` schedule, daily 03:00, 14d |
+| Volume | `game-servers-enshrouded-data`, in `infra/game-volumes`, `Retain` |
+| Backup | Velero `enshrouded` schedule, daily 03:00, 14d; plain archives in R2 `game-servers-backups/enshrouded/` |
 
 ## Start and stop
 
@@ -31,10 +31,8 @@ and `SERVER_SAVE_DIR` defaults to `./savegame` relative to it, so that mount is 
 world. The 8.94GB game itself is deliberately not on the volume and re-downloads on
 restart, which keeps the volume at 10GB.
 
-The PV is created by `infra/game-servers/volumes.tf` with a `claim_ref` to
-`enshrouded-data-enshrouded-0`, the name the volumeClaimTemplate generates. Run
-`tofu apply` **before** pushing a change that scales this up, or Flux gets there first
-and the CSI driver provisions a throwaway volume instead of binding this one.
+The volume outlives the cluster and reattaches on rebuild: see
+[docs/game-volumes.md](../../../../docs/game-volumes.md).
 
 ## Settings
 

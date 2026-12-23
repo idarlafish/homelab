@@ -87,7 +87,8 @@ module "flux_bootstrap" {
 
   revision = var.bootstrap_revision
 
-  depends_on = [module.talos]
+  # PVs first, or Flux starts a game before its volume is bound and CSI makes a new one.
+  depends_on = [module.talos, kubernetes_persistent_volume_v1.game]
 
   gitops_resources = {
     instance_yaml = file("${path.root}/../../k8s/clusters/game-servers/flux-instance.yaml")

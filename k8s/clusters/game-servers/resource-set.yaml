@@ -24,7 +24,9 @@ spec:
       dependsOn: []
     # wait:false — the bootstrap Job pulls a 5GB Steam depot, well past the 5m timeout,
     # and the world PVCs stay Pending under WaitForFirstConsumer while it is stopped.
+    # suspend: a new cluster skips Dune, which otherwise claims 85GB even while stopped.
     - name: dune-awakening
+      suspend: true
       path: ./k8s/apps/game-servers/dune-awakening
       wait: false
       dependsOn:
@@ -87,6 +89,7 @@ spec:
         namespace: flux-system
       spec:
         interval: 10m
+        suspend: << get inputs "suspend" | default false >>
         sourceRef:
           kind: GitRepository
           name: flux-system
