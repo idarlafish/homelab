@@ -14,6 +14,11 @@
   prConcurrentLimit: 0,
   prHourlyLimit: 0,
 
+  // Merge only on green CI, in the morning after the nightly backup.
+  platformAutomerge: false,
+  automergeStrategy: "squash",
+  automergeSchedule: ["* 7-11 * * *"],
+
   // Kubernetes manager: image: tags in Deployments/StatefulSets/CronJobs/etc.
   // Has no default file patterns — must opt in explicitly.
   kubernetes: {
@@ -27,23 +32,29 @@
 
   packageRules: [
     {
-      description: "Auto-merge patch updates after 7-day upstream stability window",
-      matchUpdateTypes: ["patch"],
-      // Skip 0.x — semver says minor bumps can be breaking there.
-      matchCurrentVersion: "!/^0/",
+      description: "Auto-merge patch and minor updates 7 days after release",
+      matchUpdateTypes: ["patch", "minor"],
       minimumReleaseAge: "7 days",
       automerge: true,
     },
     {
-      description: "Minor updates: one PR to review",
+      description: "0.x minors can be breaking",
       matchUpdateTypes: ["minor"],
-      groupName: "minor updates",
+      matchCurrentVersion: "/^v?0\\./",
+      automerge: false,
     },
     {
-      description: "OpenTofu: separate from apps, needs an apply",
-      matchManagers: ["terraform"],
+      description: "MariaDB minors can leave the LTS line",
+      matchPackageNames: ["mariadb"],
       matchUpdateTypes: ["minor"],
+      automerge: false,
+    },
+    {
+      description: "OpenTofu needs an apply",
+      matchManagers: ["terraform"],
+      matchUpdateTypes: ["patch", "minor"],
       groupName: "opentofu",
+      automerge: false,
     },
     {
       description: "The hcloud-k8s module pins this provider",
@@ -71,13 +82,6 @@
       description: "Group flux controllers — they want to roll together",
       matchPackageNames: ["ghcr.io/fluxcd/**"],
       groupName: "fluxcd",
-    },
-    {
-      // v1.14.1+ sends an empty x-amz-tagging header; R2 rejects it with 501
-      // NotImplemented and every backup fails. Re-enable once velero-io/velero#9931 ships.
-      description: "Hold velero-plugin-for-aws at v1.14.0 — v1.14.1+ breaks Cloudflare R2",
-      matchPackageNames: ["velero/velero-plugin-for-aws"],
-      enabled: false,
     },
     {
       description: "necesse-server tags releases as 1-3-3, not 1.3.3",

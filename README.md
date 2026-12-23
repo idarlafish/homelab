@@ -122,6 +122,8 @@ Every push runs `.github/workflows/validate.yaml`:
 - **tofu fmt -check** + **tofu validate** per infra root
 - **renovate-config-validator** for `renovate.json5`
 
+Renovate merges patch and minor updates itself after 7 days, on green CI.
+
 Gatus tracks the latest completed `main` run of this workflow and of `telegram-notify`'s CI in a **CI** group on [status.la.fish](https://status.la.fish), via the unauthenticated GitHub REST API (60 req/hr per IP — keep the 5m interval).
 
 | Repo | Workflow | Status |
