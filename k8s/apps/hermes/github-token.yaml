@@ -1,0 +1,51 @@
+---
+# Turns the GitHub app's key into a one-hour token, as login files for the gh command.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: GithubAccessToken
+metadata:
+  name: github
+  namespace: hermes
+spec:
+  appID: "6505767"
+  installID: "200468485"
+  # All repositories, but only these rights, even if the app is given more later.
+  permissions:
+    contents: write
+    issues: write
+    pull_requests: write
+    actions: read
+    checks: read
+    statuses: read
+    metadata: read
+  auth:
+    privateKey:
+      secretRef:
+        name: hermes-github-app
+        key: private-key.pem
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: hermes-gh
+  namespace: hermes
+spec:
+  refreshInterval: 30m
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: GithubAccessToken
+          name: github
+  target:
+    template:
+      data:
+        config.yml: |
+          version: "1"
+        hosts.yml: |
+          github.com:
+            git_protocol: https
+            user: x-access-token
+            oauth_token: {{ .token }}
+            users:
+              x-access-token:
+                oauth_token: {{ .token }}

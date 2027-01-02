@@ -6,12 +6,26 @@ workflows:
     '.github/workflows/deploy-infra.yaml':
         - 'actions/checkout@v7'
         - 'opentofu/setup-opentofu@v2'
+    '.github/workflows/hermes-image.yaml':
+        - 'actions/checkout@v7'
+        - 'docker/build-push-action@v7.4.0'
+        - 'docker/login-action@v4.8.0'
 dependencies:
     'actions/checkout@v7':
         ref: 'v7'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
+    'docker/build-push-action@v7.4.0':
+        ref: 'v7.4.0'
+        commit: 'sha1-c3c9e263c25d99ce0380d002d59b67737d91b0dc'
+        owner_id: 5429470
+        repo_id: 241092383
+    'docker/login-action@v4.8.0':
+        ref: 'v4.8.0'
+        commit: 'sha1-8aa5831fb8d48d8f76594c7ddde61ae58019f550'
+        owner_id: 5429470
+        repo_id: 287743349
     'opentofu/setup-opentofu@v2':
         ref: 'v2'
         commit: 'sha1-a1320f892987e89d278cc92dc5adc984fb93aca4'

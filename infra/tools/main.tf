@@ -1,5 +1,6 @@
 locals {
   cloudflare_zone_name = "la.fish"
+  hermes_location      = "fsn1"
 }
 
 module "cluster" {
@@ -8,6 +9,17 @@ module "cluster" {
   name        = "tools"
   server_type = "cax21"
   location    = var.hcloud_location
+
+  gvisor_enabled = true
+  worker_nodepools = [
+    {
+      name     = "hermes"
+      type     = "cx23"
+      location = local.hermes_location
+      labels   = { "la.fish/dedicated" = "hermes" }
+      taints   = ["la.fish/dedicated=hermes:NoSchedule"]
+    }
+  ]
 
   hcloud_token       = data.sops_file.secrets.data["hcloud_token"]
   github_token       = data.sops_file.secrets.data["flux_github_pat"]

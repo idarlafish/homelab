@@ -1,0 +1,11 @@
+{
+  "organization_id": "ea1a2d51-fa83-81c0-8000-04c774d3ccea",
+  "workspace_id": "wrkspc_01Mt8FqnPU6erkrfZTu7v93w",
+  "authentication": {
+    "type": "oidc_federation",
+    "federation_rule_id": "fdrl_01QQFAVMDXfHUKEmnozf5gJo",
+    "service_account_id": "svac_01AfeFzdaCZ2PA3Qo2jvbGZt",
+    "identity_token": { "source": "file", "path": "/run/pocket-id-token" },
+    "credentials_path": "/run/anthropic/credentials.json"
+  }
+}

@@ -1,0 +1,32 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: hermes-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: hermes
+      rules:
+        - alert: HermesNotReady
+          expr: |
+            kube_pod_status_ready{namespace="hermes", pod="hermes", condition="true"} == 0
+            or absent(kube_pod_status_ready{namespace="hermes", pod="hermes", condition="true"})
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Hermes is down, or an update has waited over 24 hours"
+            description: "If Hermes still answers, it has been too busy to restart for an update. See k8s/apps/hermes/README.md."
+        - alert: HermesMemoryHigh
+          expr: |
+            container_memory_working_set_bytes{namespace="hermes", container="hermes"}
+            / on (namespace, pod, container) kube_pod_container_resource_limits{namespace="hermes", container="hermes", resource="memory"} > 0.9
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Hermes uses over 90% of its memory limit"
+            description: "It will be stopped and restarted if it reaches the limit, which cuts off running work."

@@ -17,7 +17,23 @@ module "talos" {
     }
   ]
 
-  worker_nodepools = []
+  worker_nodepools = var.worker_nodepools
+
+  # The module moves both off the control plane as soon as a worker exists.
+  cluster_allow_scheduling_on_control_planes = true
+  metrics_server_schedule_on_control_plane   = true
+
+  talos_image_extensions = var.gvisor_enabled ? ["siderolabs/gvisor"] : []
+  # gVisor needs user namespaces, which Talos turns off.
+  worker_config_patches = var.gvisor_enabled ? [
+    {
+      apiVersion = "v1alpha1"
+      kind       = "SysctlConfig"
+      params     = { "user.max_user_namespaces" = "11255" }
+    }
+  ] : []
+  # gVisor has its own network stack, where Cilium's socket shortcut for services does not work.
+  cilium_socket_lb_host_namespace_only_enabled = var.gvisor_enabled
 
   cluster_delete_protection      = var.cluster_delete_protection
   cert_manager_enabled           = false
@@ -42,6 +58,7 @@ module "talos" {
   }
 
   packer_arm64_builder = { server_location = "fsn1" }
+  packer_amd64_builder = { server_type = "cx23", server_location = "fsn1" }
 
   # Don't pin Hetzner firewall to operator's current IP — mTLS is the actual
   # auth, and the IP allowlist forced a re-apply on every VPN exit rotation.

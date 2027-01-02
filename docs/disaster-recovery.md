@@ -12,7 +12,7 @@ Volumes are encrypted with a key held in Tofu state. Without the state, restore 
 
 ## Backups
 
-Schedules in `k8s/apps/velero/schedules-*/` run daily at 03:00 UTC and keep 14 days. Pod annotations add database dumps for booklore, pocket-id and vaultwarden, and a save flush for minecraft.
+Schedules in `k8s/apps/velero/schedules-*/` run daily at 03:00 UTC and keep 14 days. Pod annotations add database dumps for booklore, hermes, pocket-id and vaultwarden, and a save flush for minecraft.
 
 - **Games:** volume data is only captured while the pod runs. Back up before stopping: `velero backup create <game>-<timestamp> --from-schedule <game> --wait`.
 - **Never add R2 lifecycle rules.** Kopia deduplicates, so old blobs are still used by new backups.
@@ -42,12 +42,13 @@ The PV survives (`Retain`) and the restored PVC binds to it again.
 
 1. `tofu apply`: see [AGENTS.md](../AGENTS.md#environment).
 2. Wait for Flux: `flux get kustomizations -A`.
-3. Restore `booklore`, `pocket-id` and `vaultwarden` from their latest backups.
+3. Restore `booklore`, `hermes`, `pocket-id` and `vaultwarden` from their latest backups.
 
 ## Check the result
 
 - pocket-id: log in to Grafana. If the database is corrupt, run `pocket-id import --path /app/data/pocket-id-export.zip`.
 - booklore: book count, open a book.
+- hermes: ask an agent about an earlier chat. For a corrupt database, see its [runbook](../k8s/apps/hermes/README.md#restore).
 - vaultwarden: log in and unlock. If `db.sqlite3` is missing or corrupt, rename the newest `db_*.sqlite3` to `db.sqlite3`.
 
 ## Kopia maintenance failures

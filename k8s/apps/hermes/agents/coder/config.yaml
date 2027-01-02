@@ -1,0 +1,20 @@
+model:
+  provider: claude
+  default: claude-sonnet-5-6
+agent:
+  reasoning_effort: medium
+providers:
+  claude:
+    api: https://api.anthropic.com
+    transport: anthropic_messages
+    key_cmd: /opt/hermes/.venv/bin/python /etc/hermes-git/scripts/claude-login.py
+    default_model: claude-sonnet-5-6
+    models:
+      claude-sonnet-5-6: { context_length: 1000000 }
+      claude-haiku-5-5: { context_length: 1000000 }
+auxiliary:
+  title_generation: { provider: claude, model: claude-haiku-5-5 }
+compression:
+  threshold_tokens: 200000
+terminal:
+  backend: local

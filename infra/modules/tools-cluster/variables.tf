@@ -13,6 +13,24 @@ variable "location" {
   default = "hel1"
 }
 
+variable "worker_nodepools" {
+  description = "Extra nodes next to the control plane. Taints use key=value:effect."
+  type = list(object({
+    name     = string
+    type     = string
+    location = string
+    labels   = optional(map(string), {})
+    taints   = optional(list(string), [])
+  }))
+  default = []
+}
+
+variable "gvisor_enabled" {
+  description = "Install gVisor on every node. Changing this upgrades and reboots all nodes."
+  type        = bool
+  default     = false
+}
+
 variable "hcloud_token" {
   type      = string
   sensitive = true

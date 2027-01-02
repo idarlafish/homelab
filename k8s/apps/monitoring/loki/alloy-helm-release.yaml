@@ -17,6 +17,9 @@ spec:
   values:
     controller:
       type: daemonset
+      tolerations:
+        - key: la.fish/dedicated
+          operator: Exists
 
     alloy:
       mounts:

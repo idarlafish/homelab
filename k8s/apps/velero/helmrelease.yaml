@@ -54,6 +54,9 @@ spec:
       limits:
         memory: 512Mi
     nodeAgent:
+      tolerations:
+        - key: la.fish/dedicated
+          operator: Exists
       resources:
         requests:
           cpu: 10m

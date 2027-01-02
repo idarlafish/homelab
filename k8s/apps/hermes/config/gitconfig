@@ -1,0 +1,5 @@
+[user]
+	name = hermes-idarlafish[bot]
+	email = 376631895+hermes-idarlafish[bot]@users.noreply.github.com
+[credential "https://github.com"]
+	helper = !gh auth git-credential

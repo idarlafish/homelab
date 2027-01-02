@@ -1,0 +1,34 @@
+---
+# The only rights the Agent Sandbox controller has: it runs without cluster-wide permissions.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: agent-sandbox-controller
+  namespace: hermes
+rules:
+  - apiGroups: [""]
+    resources: [persistentvolumeclaims, pods, services]
+    verbs: [create, delete, get, list, patch, update, watch]
+  - apiGroups: ["", events.k8s.io]
+    resources: [events]
+    verbs: [create, patch]
+  - apiGroups: [agents.x-k8s.io]
+    resources: [sandboxes]
+    verbs: [create, delete, get, list, patch, update, watch]
+  - apiGroups: [agents.x-k8s.io]
+    resources: [sandboxes/finalizers, sandboxes/status]
+    verbs: [get, patch, update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-sandbox-controller
+  namespace: hermes
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: agent-sandbox-controller
+subjects:
+  - kind: ServiceAccount
+    name: agent-sandbox-controller
+    namespace: agent-sandbox-system

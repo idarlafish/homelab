@@ -88,6 +88,20 @@ spec:
       wait: true
       dependsOn:
         - name: velero
+    - name: agent-sandbox
+      path: ./k8s/apps/agent-sandbox
+      wait: true
+      dependsOn: []
+    - name: external-secrets
+      path: ./k8s/apps/external-secrets
+      wait: true
+      dependsOn: []
+    - name: hermes
+      path: ./k8s/apps/hermes
+      wait: true
+      dependsOn:
+        - name: agent-sandbox
+        - name: external-secrets
   resources:
     - apiVersion: kustomize.toolkit.fluxcd.io/v1
       kind: Kustomization

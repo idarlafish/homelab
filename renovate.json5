@@ -5,6 +5,7 @@
     "config:recommended",
     ":semanticCommits",
     ":semanticCommitTypeAll(chore)",
+    "customManagers:dockerfileVersions",
   ],
 
   timezone: "Europe/Riga",
@@ -56,6 +57,20 @@
       description: "Plugin 1.14 belongs to Velero 1.18; raise both together",
       matchPackageNames: ["velero/velero-plugin-for-aws"],
       allowedVersions: "<1.15",
+    },
+    {
+      description: "Agent Sandbox: chart source and controller image move together",
+      matchPackageNames: [
+        "https://github.com/kubernetes-sigs/agent-sandbox",
+        "kubernetes-sigs/agent-sandbox",
+        "registry.k8s.io/agent-sandbox/agent-sandbox-controller",
+      ],
+      groupName: "agent-sandbox",
+    },
+    {
+      description: "Our own image: its contents already waited in the Dockerfile update",
+      matchPackageNames: ["ghcr.io/idarlafish/hermes"],
+      minimumReleaseAge: null,
     },
     {
       description: "OpenTofu needs an apply",

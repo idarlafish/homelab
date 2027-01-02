@@ -1,0 +1,58 @@
+# Settings of the default agent (the orchestrator) and the gateway that runs all agents.
+model:
+  provider: claude
+  default: claude-opus-5-6
+agent:
+  reasoning_effort: medium
+  # Server maintenance skips the idle wait, so let running chats finish first.
+  restart_drain_timeout: 300
+providers:
+  claude:
+    # Short-lived token from the pod's identity; there is no API key.
+    api: https://api.anthropic.com
+    transport: anthropic_messages
+    key_cmd: /opt/hermes/.venv/bin/python /etc/hermes-git/scripts/claude-login.py
+    default_model: claude-opus-5-6
+    models:
+      claude-opus-5-6: { context_length: 1000000 }
+      claude-sonnet-5-6: { context_length: 1000000 }
+      claude-haiku-5-5: { context_length: 1000000 }
+plugins:
+  enabled: [advanced-delegation]
+delegation:
+  backend: model_map
+  backends:
+    model_map:
+      default: standard
+      options:
+        - name: quick
+          description: Cheap and fast. Lookups, summaries, simple edits.
+          provider: claude
+          model: claude-haiku-5-5
+          reasoning_effort: low
+        - name: standard
+          description: The default for most work with a clear goal.
+          provider: claude
+          model: claude-sonnet-5-6
+          reasoning_effort: low
+        - name: deep
+          description: Slow and expensive. Hard bugs, design and risky changes only.
+          provider: claude
+          model: claude-opus-5-6
+          reasoning_effort: high
+auxiliary:
+  title_generation: { provider: claude, model: claude-haiku-5-5 }
+  compression: { provider: claude, model: claude-sonnet-5-6, reasoning_effort: low }
+compression:
+  # The models allow 1M tokens, but every call pays for the whole conversation.
+  threshold_tokens: 200000
+platform_toolsets:
+  telegram: [hermes-telegram, kanban]
+database:
+  # gVisor volumes lack the shared memory that SQLite's WAL mode needs.
+  journal_mode: delete
+gateway:
+  multiplex_profiles: true
+terminal:
+  # The sandbox is the isolation boundary.
+  backend: local

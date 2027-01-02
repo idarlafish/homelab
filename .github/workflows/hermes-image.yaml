@@ -1,0 +1,42 @@
+name: Hermes image
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - k8s/apps/hermes/image/**
+      - .github/workflows/hermes-image.yaml
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/build-push-action@v7.4.0
+        with:
+          context: k8s/apps/hermes/image
+
+  publish:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@v7.4.0
+        with:
+          context: k8s/apps/hermes/image
+          push: true
+          tags: ghcr.io/idarlafish/hermes:1.0.${{ github.run_number }}

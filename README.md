@@ -11,7 +11,7 @@ _Personal Kubernetes homelab on Hetzner. GitOps-managed._
 
 </div>
 
-> **Tools cluster** ~€13/mo Hetzner cax21 + volumes
+> **Tools cluster** ~€20/mo Hetzner cax21 + cx23 + volumes
 
 > **Games cluster** ~€1/mo idle (world volume); ~€15/mo more for cx43 when playing
 
@@ -75,7 +75,7 @@ flowchart TD
 
 | Cluster | Server | State |
 |---|---|---|
-| `tools` | cax21 ARM | running |
+| `tools` | cax21 ARM + cx23 x86 for Hermes | running |
 | `tools-staging` | cax21 ARM | sandbox; destroyed when idle |
 | `game-servers` | x86; `server_type` var, default cx43 | destroyed between play sessions |
 
@@ -96,6 +96,9 @@ flowchart TD
 | **loki** + **alloy** | pod logs, read in Grafana | |
 | **gatus** | public status page at `status.la.fish` | |
 | **filebrowser** | web file manager for the book files | |
+| **hermes** | AI agents, on their own node under gVisor: [runbook](k8s/apps/hermes/README.md) | |
+| **agent-sandbox** | runs and replaces the Hermes pod | |
+| **external-secrets** | makes short-lived GitHub tokens for Hermes | |
 | **velero** + node-agent | daily Kopia backups to R2 | |
 | **cloudflared** | Cloudflare Tunnel | |
 | **xray-reality** | VPN, directly on the node's port 443 | |
