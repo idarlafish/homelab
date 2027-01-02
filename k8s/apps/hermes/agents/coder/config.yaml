@@ -14,6 +14,8 @@ providers:
       claude-haiku-5-5: { context_length: 1000000 }
 auxiliary:
   title_generation: { provider: claude, model: claude-haiku-5-5 }
+  approval: { provider: claude, model: claude-haiku-5-5 }
+  background_review: { provider: claude, model: claude-haiku-5-5 }
 compression:
   threshold_tokens: 200000
 timezone: Asia/Nicosia
