@@ -145,3 +145,12 @@ OpenTofu state in Cloudflare R2.
 | `infra/game-volumes/` | game world volumes (separate state, outlives the cluster) |
 | `infra/r2/` | backup buckets (account-scoped, separate state) |
 | `infra/modules/tools-cluster/` | shared module for tools + tools-staging |
+
+## Docs
+
+| Guide | Covers |
+|---|---|
+| [Disaster recovery](docs/disaster-recovery.md) | what is backed up, restoring one app, rebuilding a cluster |
+| [Destroying a cluster](docs/cluster-destroy.md) | the extra steps a Talos cluster needs |
+| [Game volumes](docs/game-volumes.md) | keeping or erasing game worlds |
+| [SOPS](docs/sops.md) | editing and creating encrypted secrets |
