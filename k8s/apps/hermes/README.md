@@ -41,7 +41,7 @@ The orchestrator (Opus) is the one you chat with. It picks a level for each task
 ## Logins
 
 - **Claude:** no API key. Hermes proves its Kubernetes identity to the Pocket ID client `hermes`, and Anthropic trusts Pocket ID ([workload identity federation](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation)). So Anthropic knows nothing about the cluster, and the same client can serve other providers. `scripts/claude-login.py` does both steps, and all agents share the login. If Pocket ID is down, Claude stops working within the hour.
-- **GitHub:** the app `hermes-idarlafish`. External Secrets turns its key into a one-hour token for `gh`, which also logs in `git`. Agents never see the key. `main` here needs the owner's approval. Keep it that way: Flux deploys whatever lands there.
+- **GitHub:** the app `hermes-idarlafish`. External Secrets turns its key into a one-hour token for `gh`, which also logs in `git`. Agents never see the key. `main` here needs the owner's approval. Keep it that way: Flux deploys whatever lands there. The app `renovate-approve` approves Renovate's automatic updates, so Renovate needs no exception from the rule.
 - **Telegram:** the bot token is in `hermes-secret.yaml`, and agents can read it.
 
 Set up by hand: the federated credential in Pocket ID, the issuer, rule and spending limit in the Claude Console, the GitHub app and the branch rule. Pocket ID stores the cluster's public keys, so a rebuilt cluster needs its new issuer address and `kubectl get --raw /openid/v1/jwks` there. Nothing changes at Anthropic.

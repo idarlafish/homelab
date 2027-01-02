@@ -17,6 +17,10 @@ spec:
         name: prometheus-community
         namespace: flux-system
   values:
+    defaultRules:
+      disabled:
+        # Always fires here: no other node can take over the main one's apps.
+        KubeMemoryOvercommit: true
     prometheusOperator:
       prometheusConfigReloader:
         resources:
