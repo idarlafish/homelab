@@ -20,8 +20,8 @@ Any change here (version, settings, agents, keys) makes `scripts/start.sh` ask H
 
 `image/Dockerfile` adds `gh` to the official image, [as Hermes recommends](https://hermesagent.com/docs/user-guide/docker). Add other tools there too.
 
-1. Renovate updates the versions in the Dockerfile.
-2. On `main`, CI publishes the image as `ghcr.io/idarlafish/hermes:1.0.<run number>`.
+1. Renovate updates the Hermes version in the Dockerfile.
+2. On `main`, CI publishes the image under the same version, with the newest `gh`. A version that exists is not built again.
 3. Renovate puts the new tag in `sandbox.yaml`, and Hermes restarts when idle.
 
 ## Add an agent

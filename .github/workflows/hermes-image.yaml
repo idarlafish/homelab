@@ -35,8 +35,16 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-      - uses: docker/build-push-action@v7.4.0
+      # Named after the Hermes version and never replaced, so a rebuild is not an update.
+      - id: image
+        run: |
+          version=$(sed -nE 's/^FROM nousresearch\/hermes-agent:v([0-9.]+)$/\1/p' k8s/apps/hermes/image/Dockerfile)
+          image="ghcr.io/idarlafish/hermes:${version:?no Hermes version in the Dockerfile}"
+          echo "name=$image" >> "$GITHUB_OUTPUT"
+          if docker buildx imagetools inspect "$image"; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.image.outputs.exists != 'true'
+        uses: docker/build-push-action@v7.4.0
         with:
           context: k8s/apps/hermes/image
           push: true
-          tags: ghcr.io/idarlafish/hermes:1.0.${{ github.run_number }}
+          tags: ${{ steps.image.outputs.name }}
