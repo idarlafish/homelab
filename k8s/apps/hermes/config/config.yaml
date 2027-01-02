@@ -56,3 +56,5 @@ gateway:
 terminal:
   # The sandbox is the isolation boundary.
   backend: local
+  # The Python tool hides this otherwise, and git and gh lose their login.
+  env_passthrough: [GH_CONFIG_DIR]
