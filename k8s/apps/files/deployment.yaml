@@ -23,9 +23,14 @@ spec:
       securityContext:
         runAsUser: 0
         runAsGroup: 0
+      automountServiceAccountToken: false
       containers:
         - name: filebrowser
           image: gtstef/filebrowser:2.1.1-stable-slim
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
           ports:
             - name: http
               containerPort: 80

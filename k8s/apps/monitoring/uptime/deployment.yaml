@@ -22,9 +22,14 @@ spec:
     spec:
       securityContext:
         fsGroup: 2000
+      automountServiceAccountToken: false
       containers:
         - name: gatus
           image: ghcr.io/twin/gatus:v5.38.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
           ports:
             - name: http
               containerPort: 8080

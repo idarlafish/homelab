@@ -27,9 +27,17 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
+      automountServiceAccountToken: false
       containers:
         - name: pocket-id
           image: ghcr.io/pocket-id/pocket-id:v3.3.0
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:

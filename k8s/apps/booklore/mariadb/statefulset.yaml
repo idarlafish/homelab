@@ -23,9 +23,14 @@ spec:
         post.hook.backup.velero.io/command: '["/bin/sh","-c","rm -f /var/lib/mysql/dump.sql.gz"]'
         post.hook.backup.velero.io/timeout: 1m
     spec:
+      automountServiceAccountToken: false
       containers:
       - name: mariadb
         image: mariadb:12.3.4
+        securityContext:
+          allowPrivilegeEscalation: false
+          seccompProfile:
+            type: RuntimeDefault
         env:
         - name: MYSQL_ROOT_PASSWORD
           valueFrom:

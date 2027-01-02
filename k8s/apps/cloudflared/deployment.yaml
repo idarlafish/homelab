@@ -20,9 +20,17 @@ spec:
         app: cf-tunnel
     spec:
       terminationGracePeriodSeconds: 90
+      automountServiceAccountToken: false
       containers:
         - name: cloudflared
           image: cloudflare/cloudflared:2026.12.2
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
           args:
             - tunnel
             - --no-autoupdate

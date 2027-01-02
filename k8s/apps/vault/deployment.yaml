@@ -25,9 +25,14 @@ spec:
     spec:
       priorityClassName: system-cluster-critical
       enableServiceLinks: false
+      automountServiceAccountToken: false
       containers:
         - name: vaultwarden
           image: vaultwarden/server:1.38.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
           envFrom:
             - configMapRef:
                 name: vaultwarden-config
