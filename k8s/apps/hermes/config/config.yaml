@@ -53,6 +53,10 @@ database:
   journal_mode: delete
 gateway:
   multiplex_profiles: true
+timezone: Asia/Nicosia
+skills:
+  # Skill changes wait for the user: /skills pending
+  write_approval: true
 terminal:
   # The sandbox is the isolation boundary.
   backend: local

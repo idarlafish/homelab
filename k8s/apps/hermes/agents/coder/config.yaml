@@ -16,6 +16,10 @@ auxiliary:
   title_generation: { provider: claude, model: claude-haiku-5-5 }
 compression:
   threshold_tokens: 200000
+timezone: Asia/Nicosia
+skills:
+  # Skill changes wait for the user: /skills pending
+  write_approval: true
 terminal:
   backend: local
   # The Python tool hides this otherwise, and git and gh lose their login.
