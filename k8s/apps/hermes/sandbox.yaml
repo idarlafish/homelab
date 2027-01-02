@@ -45,7 +45,7 @@ spec:
       initContainers:
         # Hermes needs a home it owns; the root of a volume belongs to root.
         - name: create-home
-          image: ghcr.io/idarlafish/hermes:1.0.4
+          image: ghcr.io/idarlafish/hermes:1.1.3
           command: [mkdir, -p, /volume/home]
           securityContext: &securityContext
             allowPrivilegeEscalation: false
@@ -62,7 +62,7 @@ spec:
               memory: 128Mi
       containers:
         - name: hermes
-          image: ghcr.io/idarlafish/hermes:1.0.4
+          image: ghcr.io/idarlafish/hermes:1.1.3
           command: [bash, /etc/hermes-git/scripts/start.sh]
           securityContext: *securityContext
           env:
