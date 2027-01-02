@@ -53,6 +53,9 @@ database:
   journal_mode: delete
 gateway:
   multiplex_profiles: true
+kanban:
+  # Each task is a process of its own and shares the pod's memory.
+  max_in_progress: 2
 timezone: Asia/Nicosia
 skills:
   # Skill changes wait for the user: /skills pending
