@@ -24,6 +24,23 @@ module "talos" {
   longhorn_enabled               = false
   kube_api_load_balancer_enabled = false
 
+  # Requests only: a memory limit here could take the network or storage down.
+  cilium_helm_values = {
+    resources = { requests = { memory = "256Mi" } }
+    operator  = { resources = { requests = { memory = "64Mi" } } }
+    envoy     = { resources = { requests = { memory = "32Mi" } } }
+  }
+  hcloud_csi_helm_values = {
+    controller = { resources = {
+      for c in ["csiAttacher", "csiResizer", "csiProvisioner", "livenessProbe", "hcloudCSIDriver"] :
+      c => { requests = { memory = "20Mi" } }
+    } }
+    node = { resources = {
+      for c in ["csiNodeDriverRegistrar", "livenessProbe", "hcloudCSIDriver"] :
+      c => { requests = { memory = "20Mi" } }
+    } }
+  }
+
   packer_arm64_builder = { server_location = "fsn1" }
 
   # Don't pin Hetzner firewall to operator's current IP — mTLS is the actual
