@@ -18,6 +18,13 @@ spec:
         namespace: flux-system
   values:
     prometheusOperator:
+      prometheusConfigReloader:
+        resources:
+          requests:
+            cpu: 1m
+            memory: 24Mi
+          limits:
+            memory: 64Mi
       resources:
         requests:
           cpu: 1m
@@ -49,6 +56,13 @@ spec:
                   storage: 10Gi
     grafana:
       defaultDashboardsEnabled: false
+      sidecar:
+        dashboards:
+          enabled: false
+        datasources:
+          # Load once at startup instead of watching.
+          initDatasources: true
+          watchMethod: LIST
       serviceMonitor:
         enabled: false
       envFromSecret: grafana-oidc
@@ -133,7 +147,7 @@ spec:
             memory: 32Mi
           limits:
             memory: 96Mi
-    nodeExporter:
+    prometheus-node-exporter:
       resources:
         requests:
           cpu: 1m
@@ -181,6 +195,17 @@ spec:
                       type: Gauge
                       gauge:
                         path: [metadata, creationTimestamp]
+    kubeApiServer:
+      serviceMonitor:
+        metricRelabelings:
+          # Chart default, which this list replaces.
+          - action: drop
+            regex: apiserver_request_sli_duration_seconds_bucket;(0\.15|0\.2|0\.3|0\.35|0\.4|0\.45|0\.6|0\.7|0\.8|0\.9|1\.25|1\.5|1\.75|2|3|3\.5|4|4\.5|6|7|8|9|15|20|40|45|50)(\.0)?
+            sourceLabels: [__name__, le]
+          # No dashboard or alert uses these.
+          - action: drop
+            regex: (apiserver_request_duration_seconds|apiserver_request_body_size_bytes|apiserver_response_sizes|apiserver_watch_list_duration_seconds|apiserver_watch_cache_read_wait_seconds|apiserver_watch_events_sizes|etcd_request_duration_seconds)_bucket
+            sourceLabels: [__name__]
     kubeScheduler:
       enabled: false
     kubeControllerManager:

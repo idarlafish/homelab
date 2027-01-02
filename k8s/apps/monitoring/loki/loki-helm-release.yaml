@@ -107,6 +107,9 @@ spec:
     bloomGateway:
       replicas: 0
 
+    sidecar:
+      rules:
+        enabled: false
     chunksCache:
       enabled: false
     resultsCache:

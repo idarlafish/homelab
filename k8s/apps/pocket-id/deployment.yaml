@@ -21,6 +21,7 @@ spec:
         pre.hook.backup.velero.io/timeout: 2m
         pre.hook.backup.velero.io/on-error: Fail
     spec:
+      priorityClassName: system-cluster-critical
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000

@@ -23,6 +23,7 @@ spec:
         post.hook.backup.velero.io/command: '["sh","-c","rm -f /data/db_*.sqlite3"]'
         post.hook.backup.velero.io/timeout: 30s
     spec:
+      priorityClassName: system-cluster-critical
       enableServiceLinks: false
       containers:
         - name: vaultwarden
